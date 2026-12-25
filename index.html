@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Puzzle foto sendiri</title>
+<meta name="claude:search" content="Jigsaw puzzle maker yang motong foto lu sendiri jadi keping puzzle yang saling ngunci. Pilih, tarik, atau tempel foto, tentuin jumlah keping dari 12 sampai 150, terus geser keping di meja biru sampai gambarnya utuh. Tampilannya kayak meja puzzle toko mainan: biru telur asin, kuning mentega, tombol koral. Main sendiri: foto diproses di browser aja dan progres kesimpen otomatis. Bisa juga main bareng berdua lewat link room, yang lain nonton langsung; buat itu fotonya dikirim ke server dan kebuka buat yang punya link.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@600;700;800&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --table:light-dark(#9fd3dc,#0e2f38);
+  --table-mark:light-dark(#96cdd7,#12373f);
+  --tray:light-dark(#f4fbfb,#17434e);
+  --tray-rim:light-dark(#ffffff,#1f5260);
+  --tray-line:light-dark(#b9d8da,#0a262e);
+  --tray-shade:light-dark(#d5e8e9,#113640);
+  --ink:light-dark(#14302f,#eaf6f6);
+  --ink-soft:light-dark(#2f5553,#b9d5d6);
+  --bar:light-dark(#ffd35c,#0a242c);
+  --bar-ink:light-dark(#14302f,#eaf6f6);
+  --bar-hover:light-dark(#f7c33c,#17404b);
+  --bar-title:light-dark(#14302f,#ffd35c);
+  --field:light-dark(#fff6dc,#17434e);
+  --field-line:light-dark(#a87c0c,#4f8591);
+  --on:light-dark(#14302f,#ffd35c);
+  --on-ink:light-dark(#fff6dc,#14302f);
+  --yellow:#ffd35c;
+  --coral:#ff5a3c;
+  --coral-deep:#c93a1f;
+  --coral-ink:#0c201f;
+  --focus:light-dark(#14302f,#ffd35c);
+  --seat1:#ff5a3c;
+  --seat2:light-dark(#1b5a9e,#7dbbff);
+  --seat2-ink:light-dark(#ffffff,#0c201f);
+  --body:"Nunito Sans","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --show:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@supports not (color:light-dark(#000,#fff)){
+  :root{
+    --table:#9fd3dc;--table-mark:#96cdd7;--tray:#f4fbfb;--tray-rim:#fff;--tray-line:#b9d8da;--tray-shade:#d5e8e9;
+    --ink:#14302f;--ink-soft:#2f5553;--bar:#ffd35c;--bar-ink:#14302f;--bar-hover:#f7c33c;--bar-title:#14302f;
+    --field:#fff6dc;--field-line:#a87c0c;--on:#14302f;--on-ink:#fff6dc;--focus:#14302f;--seat2:#1b5a9e;--seat2-ink:#fff;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{overflow:hidden;background:var(--table);color:var(--ink);font:600 16px/1.4 var(--body);-webkit-text-size-adjust:100%}
+button,select{font:700 16px/1.1 var(--body);color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "room" "stage" "tools"}
+.top{grid-area:top;display:flex;align-items:center;gap:12px;padding:8px 16px 10px;background:var(--bar);color:var(--bar-ink);min-width:0}
+.top h1{margin:0;font:400 25px/1 var(--show);color:var(--bar-title);white-space:nowrap}
+.top h1 i{font-style:normal}
+.stat{margin-left:auto;display:flex;align-items:baseline;gap:14px;white-space:nowrap;font-size:16px;font-weight:700}
+.stat span{font-variant-numeric:tabular-nums}
+#timer{font-weight:800;min-width:3.1em;text-align:right}
+
+.btn{min-height:44px;border:0;border-radius:12px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;background:transparent}
+.btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.primary{background:var(--coral);color:var(--coral-ink);font-weight:800;box-shadow:0 3px 0 var(--coral-deep)}
+.primary:active{transform:translateY(2px);box-shadow:0 1px 0 var(--coral-deep)}
+.quiet{box-shadow:inset 0 0 0 2px var(--tray-line)}
+
+.pick-count{position:relative;display:inline-flex}
+.pick-count::after{content:"";position:absolute;right:15px;top:17px;width:7px;height:7px;border:solid var(--bar-ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+select{appearance:none;min-height:44px;padding:0 36px 0 14px;border-radius:12px;border:2px solid var(--field-line);background:var(--field);color:var(--bar-ink);cursor:pointer}
+option{background:var(--tray);color:var(--ink)}
+
+.tools{grid-area:tools;display:flex;justify-content:center;gap:4px;padding:4px 8px;background:var(--bar);color:var(--bar-ink);min-width:0}
+.tools .btn{padding:0 12px;font-size:15px}
+.tools .btn:disabled{opacity:.45;cursor:default}
+.tools .btn[aria-pressed=true]{background:var(--on);color:var(--on-ink)}
+
+.stage{grid-area:stage;position:relative;min-width:0;min-height:0;overflow:hidden}
+#table{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#table:focus-visible{outline-offset:-4px}
+
+.card{position:absolute;background:var(--tray);color:var(--ink);border-radius:16px;box-shadow:0 0 0 1px var(--tray-line),0 8px 0 -2px rgb(8 32 38 / .18)}
+#ref{right:14px;top:14px;width:248px;margin:0;padding:10px;pointer-events:none}
+#ref canvas{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;border-radius:8px}
+#ref figcaption{margin-top:8px;font-size:13px;line-height:1.35;color:var(--ink-soft)}
+
+#notice,#confirm{left:50%;translate:-50% 0;bottom:16px;width:max-content;max-width:min(540px,calc(100% - 24px));padding:12px 14px}
+#notice{display:flex;align-items:center;gap:12px}
+#notice p,#confirm p{margin:0;font-size:15px}
+#notice .btn{flex:none;padding:0 12px;font-size:15px}
+#confirm{padding:16px}
+#confirm p+div{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+
+#notice,#confirm{z-index:2}
+
+/* Main bareng */
+.room{grid-area:room;display:flex;align-items:center;gap:4px 16px;min-height:54px;padding:5px 16px 6px;background:var(--tray);color:var(--ink);font-size:15px;box-shadow:inset 0 -1px var(--tray-line);min-width:0}
+.room ul{display:flex;gap:16px;margin:0;padding:0;list-style:none;min-width:0}
+.room li{display:flex;align-items:center;gap:7px;min-width:0}
+.room li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:12em}
+.room li.free{color:var(--ink-soft)}
+.dot{flex:none;width:13px;height:13px;border-radius:50%;background:var(--seat1)}
+.s2 .dot{background:var(--seat2)}
+.free .dot{background:none;box-shadow:inset 0 0 0 2px var(--ink-soft)}
+.room p{margin:0}
+#watchers,#room-state{flex:none;color:var(--ink-soft)}
+#room-watch{display:flex;align-items:center;gap:12px;font-weight:700}
+.room .btn{padding:0 12px;font-size:15px}
+.room .side{margin-left:auto;display:flex;gap:4px}
+#room-card{left:50%;top:50%;translate:-50% -50%;width:min(400px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:20px;z-index:3}
+#room-card:focus{outline:none}
+#room-card h2{margin:0;font:400 28px/1.1 var(--show)}
+#room-card p{margin:10px 0 0;font-size:15px}
+#room-card p.fine{font-size:14px;line-height:1.4;color:var(--ink-soft)}
+#room-card label{display:block;margin:14px 0 6px;font-size:15px;font-weight:700}
+#room-card input{width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--field-line);background:var(--field);color:var(--bar-ink);font:600 16px/1.2 var(--body)}
+#room-card .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#room-card .row .btn{flex:1 1 auto}
+#fit{left:12px;top:12px;min-height:44px;padding:0 14px;font-size:15px}
+.top .btn:disabled,.top select:disabled{opacity:.45;cursor:default}
+@media (hover:hover){#fit:hover{background:var(--tray-shade)}}
+
+#win{width:272px;padding:20px;transition:opacity .25s}
+#win.pre{opacity:0;pointer-events:none}
+#win h2{margin:0;font:400 40px/1 var(--show)}
+#win p{margin:8px 0 0}
+#win .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#win .row .btn{flex:1 1 auto}
+#win:focus{outline:none}
+
+#dropzone{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--yellow) 90%,transparent);color:#14302f;text-align:center;pointer-events:none}
+#dropzone::before{content:"";position:absolute;inset:14px;border:4px dashed #14302f;border-radius:22px}
+#dropzone b{display:block;font:400 34px/1.1 var(--show)}
+#dropzone small{display:block;margin-top:8px;font-size:15px}
+
+@media (hover:hover){
+  .primary:hover{background:#ff6d52}
+  .quiet:hover{background:var(--tray-shade)}
+  .tools .btn:enabled:not([aria-pressed=true]):hover{background:var(--bar-hover)}
+}
+@media (min-width:1220px){
+  #app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top tools" "room room" "stage stage"}
+  .tools{padding:8px 12px 10px 0;gap:2px}
+  .tools .btn svg{display:none}
+}
+@media (min-width:1220px) and (max-width:1379px){.top h1 i{display:none}}
+@media (min-width:1500px){.tools .btn svg{display:block}}
+@media (max-width:899px){.top h1 i{display:none}}
+@media (max-width:699px){
+  .top{display:grid;grid-template-columns:1fr auto;gap:8px 10px;padding:8px 12px 10px}
+  .top h1{font-size:21px;grid-area:1/1}
+  .stat{grid-area:1/2;gap:10px;font-size:14px}
+  #pick{grid-area:2/1}
+  .pick-count{grid-area:2/2}
+  .pick-count select{width:100%}
+  .tools{justify-content:space-between;gap:2px;padding:4px 6px 6px}
+  .tools .btn{flex:1 1 auto;flex-direction:column;justify-content:flex-start;gap:1px;padding:4px 2px 3px;min-height:52px;font-size:13px;line-height:1;white-space:normal;text-wrap:balance}
+  .tools .btn svg{width:18px;height:18px}
+  .room{flex-wrap:wrap;gap:0 14px;min-height:36px;padding:4px 12px 5px;font-size:14px}
+  .room ul{flex:0 1 auto;gap:12px}
+  .room li span{max-width:6.7em}
+  .room .side{display:none}
+  #room-state,#watchers{margin-left:auto}
+  #room-watch{flex:1 0 100%;justify-content:space-between}
+  #ref{top:auto;bottom:10px;right:10px;width:190px}
+  #ref canvas{max-height:190px}
+  #win{width:min(340px,calc(100% - 24px));padding:16px}
+  #win h2{font-size:32px}
+  #win .row{margin-top:12px}
+}
+@media (max-width:374px){.top h1{font-size:20px}.stat{gap:6px;font-size:13px}}
+@media (min-width:1220px) and (max-width:1259px){.tools .btn{padding:0 9px}}
+@media (max-height:500px) and (min-width:600px){
+  #app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top tools" "room room" "stage stage"}
+  .top{display:flex;gap:8px;padding:5px 8px 7px}
+  .top h1,.tools .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .stat{display:block;font-size:13px;line-height:1.25;text-align:right}
+  .stat span{display:block}
+  .tools{padding:5px 8px 7px 0;gap:0}
+  .tools .btn{flex:none;width:44px;min-height:44px;padding:0}
+  .tools .btn svg{display:block}
+  #win{width:240px;padding:14px}
+  #win h2{font-size:28px}
+  #win .row{margin-top:10px}
+  #ref canvas{max-height:120px}
+  .room{min-height:32px;padding:2px 8px;font-size:14px;flex-wrap:nowrap}
+  .room .side{display:none}
+  #room-watch{flex:0 0 auto}
+  #watchers,#room-state{margin-left:0}
+  #room-card{padding:14px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1>Puzzle foto<i> sendiri</i></h1>
+    <button type="button" class="btn primary" id="pick" aria-describedby="privacy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.6 4.5 4"/></svg>
+      <span>Pilih foto</span>
+    </button>
+    <input type="file" id="file" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
+    <span class="pick-count">
+      <label class="sr" for="count">Jumlah keping</label>
+      <select id="count">
+        <option value="12">12 keping</option>
+        <option value="24" selected>24 keping</option>
+        <option value="48">48 keping</option>
+        <option value="96">96 keping</option>
+        <option value="150">150 keping</option>
+      </select>
+    </span>
+    <div class="stat"><span id="progress">0 dari 24 nyambung</span><span id="timer" role="timer" aria-label="Waktu main" aria-live="off">00:00</span></div>
+  </header>
+
+  <div class="tools" role="group" aria-label="Alat bantu">
+    <button type="button" class="btn" id="btn-ref" aria-pressed="false" aria-controls="ref">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Lihat contoh</span></button>
+    <button type="button" class="btn" id="btn-edge" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8v6H8z" stroke-dasharray="2 2.6"/></svg><span>Pinggiran aja</span></button>
+    <button type="button" class="btn" id="btn-tidy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Rapikan</span></button>
+    <button type="button" class="btn" id="btn-shuffle">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.700 0 2.9-1.2 3.9-2.700M13.600 9.700C14.600 8.2 15.8 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span>Acak ulang</span></button>
+    <button type="button" class="btn" id="btn-room" aria-expanded="false" aria-controls="room-card">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8.500" r="3.500"/><path d="M2.500 19.500c0-3.600 2.600-5.700 6-5.700s6 2.100 6 5.700M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.500 14.200c2.400.6 4 2.500 4 5.300"/></svg><span>Main bareng</span></button>
+  </div>
+
+  <div class="room" id="room" role="group" aria-label="Room main bareng" hidden>
+    <ul id="people" aria-label="Pemain"></ul>
+    <span id="watchers"></span>
+    <p id="room-state" role="status"></p>
+    <div id="room-watch" hidden><p id="room-banner"></p><button type="button" class="btn primary" id="room-sit">Ikut main</button></div>
+    <div class="side"><button type="button" class="btn quiet" id="strip-copy">Salin link</button><button type="button" class="btn quiet" id="strip-leave">Keluar room</button></div>
+  </div>
+
+  <main class="stage" id="stage">
+    <canvas id="table" tabindex="0" role="application" aria-label="Meja puzzle. Geser keping pakai mouse atau jari. Pakai keyboard: N dan P buat pilih keping berikutnya atau sebelumnya, tombol panah buat geser, Shift plus panah buat geser lebih jauh, Enter buat taruh."></canvas>
+
+    <figure id="ref" class="card" hidden>
+      <canvas id="ref-pic" role="img" aria-label="Gambar jadi dari puzzle ini"></canvas>
+      <figcaption id="privacy">Foto cuma diproses di browser lu, ga di-upload ke mana-mana.</figcaption>
+    </figure>
+
+    <button type="button" id="fit" class="btn card" hidden>Pas layar</button>
+
+    <div id="notice" class="card" hidden>
+      <p id="notice-text"></p>
+      <button type="button" class="btn quiet" id="notice-close">Oke</button>
+    </div>
+
+    <div id="confirm" class="card" role="alertdialog" aria-labelledby="confirm-text" hidden>
+      <p id="confirm-text"></p>
+      <div><button type="button" class="btn primary" id="confirm-yes">Acak ulang</button><button type="button" class="btn quiet" id="confirm-no">Ga jadi</button></div>
+    </div>
+
+    <section id="win" class="card pre" tabindex="-1" aria-labelledby="win-title" hidden>
+      <h2 id="win-title">Jadi, utuh!</h2>
+      <p id="win-text"></p>
+      <div class="row"><button type="button" class="btn primary" id="again">Main lagi</button><button type="button" class="btn quiet" id="change">Ganti foto</button></div>
+    </section>
+
+    <section id="room-card" class="card" role="dialog" tabindex="-1" aria-labelledby="room-title" hidden>
+      <form id="room-form" autocomplete="off">
+        <h2 id="room-title"></h2>
+        <p id="room-text"></p>
+        <div id="room-who"><label for="room-name">Nama lu (boleh dikosongin)</label><input id="room-name" maxlength="20" autocomplete="nickname" enterkeyhint="go"></div>
+        <div id="room-share"><label for="room-link">Link room</label><input id="room-link" readonly></div>
+        <p id="room-fine" class="fine"></p>
+        <div class="row"><button type="submit" class="btn primary" id="room-go"></button><button type="button" class="btn quiet" id="room-leave">Keluar room</button><button type="button" class="btn quiet" id="room-no"></button></div>
+      </form>
+    </section>
+
+    <div id="dropzone" hidden><div><b>Lepas fotonya di sini</b><small id="drop-words">Foto cuma diproses di browser lu, ga di-upload ke mana-mana.</small></div></div>
+  </main>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="net.js"></script>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cv = $('table'), ctx = cv.getContext('2d');
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const easeIO = t => { t = clamp(t, 0, 1); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = () => motionQuery.matches;
+const newSeed = () => (Math.random() * 4294967296) >>> 0;
+const PRIVACY = 'Foto cuma diproses di browser lu, ga di-upload ke mana-mana.';
+const ROOM_PRIVACY = 'Fotonya bisa dilihat siapa pun yang punya link room ini.';
+const COUNTS = [12, 24, 48, 96, 150];
+
+function rng(seed) { // mulberry32
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(list, rand) {
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  return list;
+}
+
+/* ------------------------------------------------------------------ *
+ * Sample picture: dawn over a volcano and rice terraces, 1200 x 900.
+ * One light source, the low sun on the left.
+ * ------------------------------------------------------------------ */
+function paintSample() {
+  const c = mk(1200, 900), g = c.getContext('2d'), R = rng(11), TAU = Math.PI * 2;
+  const lin = (x0, y0, x1, y1, ...cols) => {
+    const f = g.createLinearGradient(x0, y0, x1, y1);
+    cols.forEach((k, i) => f.addColorStop(i / (cols.length - 1), k));
+    return f;
+  };
+  // Smooth curve through points, closed down to the bottom edge
+  const curve = pts => {
+    g.lineTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+    }
+    const l = pts[pts.length - 1]; g.lineTo(l[0], l[1]);
+  };
+  const land = (pts, fill) => { g.beginPath(); g.moveTo(pts[0][0], 900); curve(pts); g.lineTo(pts[pts.length - 1][0], 900); g.closePath(); g.fillStyle = fill; g.fill(); };
+  const oval = (x, y, rx, ry, fill, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fillStyle = fill; g.fill(); };
+
+  // Sky
+  const sky = g.createLinearGradient(0, 0, 0, 560);
+  sky.addColorStop(0, '#2f7f9f'); sky.addColorStop(.38, '#7dbdbf'); sky.addColorStop(.68, '#f6dca0'); sky.addColorStop(1, '#ffab73');
+  g.fillStyle = sky; g.fillRect(0, 0, 1200, 900);
+  const SX = 285, SY = 372;
+  let f = g.createRadialGradient(SX, SY, 20, SX, SY, 430);
+  f.addColorStop(0, 'rgba(255,240,178,.95)'); f.addColorStop(.35, 'rgba(255,214,130,.45)'); f.addColorStop(1, 'rgba(255,190,120,0)');
+  g.fillStyle = f; g.fillRect(0, 0, 1200, 700);
+  oval(SX, SY, 62, 62, '#fff6cf');
+
+  // Long lens clouds, warm underneath, cool on top
+  const cloud = (x, y, w, h, top, under) => {
+    const lens = (dx, dy, lw, lh, col) => {
+      g.beginPath(); g.moveTo(x + dx, y + dy);
+      g.bezierCurveTo(x + dx + lw * .2, y + dy - lh, x + dx + lw * .55, y + dy - lh * 1.25, x + dx + lw, y + dy);
+      g.bezierCurveTo(x + dx + lw * .7, y + dy + lh * .34, x + dx + lw * .3, y + dy + lh * .3, x + dx, y + dy);
+      g.fillStyle = col; g.fill();
+    };
+    lens(w * .16, -h * .3, w * .6, h, top);
+    lens(0, 0, w, h * .85, top);
+    lens(w * .1, h * .1, w * .72, h * .42, under);
+  };
+  cloud(30, 118, 330, 42, '#a9d5d2', '#ffe3b0');
+  cloud(-90, 222, 300, 34, '#cfe2cb', '#ffd9a0');
+  cloud(392, 76, 250, 30, '#93c9cc', '#d9e5c8');
+  cloud(930, 104, 330, 44, '#8cc4c9', '#f3dfb6');
+  cloud(410, 268, 210, 24, '#e9e2bd', '#ffd29a');
+  cloud(1010, 232, 260, 30, '#b9d8c9', '#ffdaa6');
+
+  // Far peak, palest layer
+  land([[-20, 470], [60, 440], [128, 392], [176, 350], [214, 372], [286, 424], [380, 462], [470, 480]], lin(0, 340, 0, 520, '#b7d0c0', '#f2cfa0'));
+
+  // Volcano
+  const cone = () => {
+    g.beginPath(); g.moveTo(300, 560);
+    g.bezierCurveTo(500, 500, 640, 380, 716, 176);
+    g.bezierCurveTo(728, 164, 738, 178, 752, 176);
+    g.bezierCurveTo(766, 174, 776, 160, 792, 172);
+    g.bezierCurveTo(868, 366, 1010, 488, 1230, 548);
+    g.lineTo(1230, 640); g.lineTo(300, 640); g.closePath();
+  };
+  // Smoke, drifting away from the sun
+  [[762, 150, 17], [780, 128, 24], [806, 108, 30], [842, 90, 34], [884, 76, 32], [926, 68, 25], [960, 63, 16]].forEach(([x, y, r]) => oval(x + 5, y + 5, r * 1.12, r * .82, '#8fbcc0'));
+  [[760, 147, 14], [776, 124, 20], [800, 102, 25], [836, 83, 28], [878, 69, 26], [922, 62, 19]].forEach(([x, y, r]) => oval(x, y, r * 1.1, r * .76, '#f3e6c4'));
+  cone(); g.fillStyle = lin(0, 170, 0, 580, '#2f6b83', '#7fb3ae'); g.fill();
+  g.save(); cone(); g.clip();
+  // sunlit flank
+  g.beginPath(); g.moveTo(290, 640); g.lineTo(290, 540); g.bezierCurveTo(500, 500, 640, 380, 712, 170); g.lineTo(752, 172);
+  g.bezierCurveTo(742, 250, 716, 280, 728, 350); g.bezierCurveTo(738, 420, 660, 450, 676, 520); g.lineTo(650, 640); g.closePath();
+  g.fillStyle = lin(420, 540, 760, 190, '#f0bd8c', '#d98b6c'); g.fill();
+  // ravines
+  const ravine = (x0, y0, x1, y1, bend, w, col) => {
+    g.beginPath(); g.moveTo(x0, y0);
+    g.quadraticCurveTo((x0 + x1) / 2 + bend, (y0 + y1) / 2 + 24, x1, y1);
+    g.quadraticCurveTo((x0 + x1) / 2 + bend + w, (y0 + y1) / 2 + 36, x0, y0);
+    g.fillStyle = col; g.fill();
+  };
+  ravine(728, 196, 566, 500, 34, 26, '#bd7462'); ravine(738, 210, 636, 520, 30, 22, '#c47c66'); ravine(722, 210, 470, 520, 40, 22, '#d99a78');
+  ravine(716, 190, 520, 470, 24, 9, '#fbd6a2'); ravine(742, 230, 690, 500, 14, 12, '#f0b98c');
+  ravine(774, 196, 850, 520, -34, -26, '#245a72'); ravine(786, 206, 960, 520, -44, -30, '#28617a'); ravine(790, 216, 1070, 540, -50, -26, '#3a7589');
+  ravine(764, 210, 776, 520, -16, -18, '#3f7e90'); ravine(800, 250, 1010, 500, -30, -10, '#5c97a0');
+  g.fillStyle = lin(0, 430, 0, 580, 'rgba(255,216,160,0)', 'rgba(255,220,170,.85)'); g.fillRect(280, 420, 960, 230);
+  g.restore();
+  g.beginPath(); g.ellipse(753, 175, 35, 6, 0, 0, TAU); g.fillStyle = '#1f4c62'; g.fill();
+
+  // Hill layers, darker as they come forward
+  const treeline = (pts, col, lit, size) => {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.max(2, Math.round((x1 - x0) / (size * 1.25)));
+      for (let k = 0; k < n; k++) {
+        const t = k / n, r = size * (.65 + R() * .7), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t + size * .5;
+        oval(x, y, r, r * .92, col); oval(x - r * .24, y - r * .2, r * .6, r * .52, lit);
+      }
+    }
+  };
+  let ridge = [[-20, 486], [90, 462], [210, 488], [330, 510], [450, 486], [580, 512], [720, 532], [860, 506], [1000, 520], [1110, 488], [1230, 500]];
+  land(ridge, lin(0, 460, 0, 600, '#a9c8a4', '#e8cf9d'));
+  ridge = [[-20, 548], [120, 520], [240, 532], [380, 556], [520, 540], [660, 562], [800, 548], [940, 530], [1080, 546], [1230, 520]];
+  treeline(ridge, '#67a08a', '#8dbb92', 11);
+  land(ridge, lin(0, 520, 0, 640, '#6ba48c', '#a5c793'));
+  for (let i = 0; i < 26; i++) { const x = R() * 1200, y = 560 + R() * 30; oval(x, y, 26 + R() * 40, 5 + R() * 5, i % 2 ? 'rgba(188,214,150,.5)' : 'rgba(66,130,112,.38)', -.05); }
+  ridge = [[-20, 584], [80, 600], [200, 586], [340, 604], [480, 590], [620, 608], [760, 596], [900, 606], [1040, 580], [1230, 594]];
+  treeline(ridge, '#2f7566', '#5b9d70', 14);
+  land(ridge, lin(0, 580, 0, 680, '#2f7566', '#4c8f68'));
+
+  // Back terraces: long bending paddies stepping down towards the viewer
+  const N = 9, rowY = (i, x) => 612 + Math.pow(i, 1.32) * 17.5 + Math.sin(x / 190 + i * .55) * (7 + i * 1.6) + Math.cos(x / 83 - i * .8) * 3;
+  const band = (i, off, fill) => {
+    g.beginPath(); g.moveTo(-10, 910);
+    for (let x = -10; x <= 1210; x += 14) g.lineTo(x, rowY(i, x) + off);
+    g.lineTo(1210, 910); g.closePath(); g.fillStyle = fill; g.fill();
+  };
+  const water = ['#a5d5d0', '#ffd89a', '#fff0be', '#ffc48c', '#9fd0d2', '#6db2c0'];
+  for (let i = 0; i < N; i++) {
+    const h = rowY(i + 1, 600) - rowY(i, 600), kind = i % 4;
+    band(i, 0, '#cfe08a');
+    if (kind === 1) band(i, 2.5, lin(0, 0, 1200, 0, '#8dbd5a', '#c7d266', '#7db262', '#58a06a'));
+    else if (kind === 3) band(i, 2.5, lin(0, 0, 1200, 0, '#e3bd55', '#f4d673', '#c9b856', '#8fae5c'));
+    else band(i, 2.5, lin(0, 0, 1200, 0, ...water));
+    if (kind === 1 || kind === 3) {
+      g.lineWidth = 1.6; g.strokeStyle = kind === 1 ? 'rgba(48,112,66,.55)' : 'rgba(150,108,30,.5)';
+      g.beginPath();
+      for (let x = 0; x < 1200; x += 9) { const y = rowY(i, x) + 5 + R() * h * .42; g.moveTo(x, y + 5); g.lineTo(x + 1.5, y - 2); }
+      g.stroke();
+    } else {
+      g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,240,.6)'; g.beginPath();
+      for (let k = 0; k < 9; k++) { const x = SX - 190 + R() * 420, y = rowY(i, x) + 6 + R() * h * .35, w = 14 + R() * 38; g.moveTo(x, y); g.lineTo(x + w, y); }
+      g.stroke();
+    }
+    band(i, h * .62, '#a9cc68');
+    band(i, h * .62 + 3, lin(0, 0, 1200, 0, '#4d9258', '#5f9f55', '#357a55', '#25654f'));
+  }
+
+  // Front knoll: stacked round terraces with a stilt house on top
+  const KX = 842, tiers = [[640, 128, 900, 46], [530, 106, 842, 42], [424, 86, 786, 40], [322, 66, 734, 36], [226, 48, 686, 32], [140, 30, 644, 26]];
+  tiers.forEach(([rx, ry, y, wall], i) => {
+    const x = KX + (i % 2 ? 14 : -10);
+    g.beginPath(); g.ellipse(x, y + wall, rx, ry, 0, 0, Math.PI); g.lineTo(x - rx, y); g.ellipse(x, y, rx, ry, 0, Math.PI, 0, true); g.closePath();
+    g.fillStyle = lin(x - rx, 0, x + rx, 0, '#7fb257', '#4e9355', '#2c7052', '#1d5649'); g.fill();
+    g.save(); g.clip(); g.lineWidth = 2;
+    for (let k = 0; k < rx / 5; k++) { // grass on the walls
+      const a = Math.PI * R(), px = x + Math.cos(a) * rx, py = y + Math.sin(a) * ry + R() * wall;
+      g.strokeStyle = k % 3 ? 'rgba(18,74,58,.35)' : 'rgba(196,221,120,.5)'; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 2 + R() * 4, py + 8); g.stroke();
+    }
+    g.restore();
+    oval(x, y, rx, ry, lin(x - rx, 0, x + rx, 0, '#e2ea98', '#a8cc66', '#6fa95a'));
+    const top = i === 5 ? lin(x - rx, 0, x + rx, 0, '#b9d46c', '#79b058')
+      : i % 3 === 0 ? lin(x - rx, y - ry, x + rx, y + ry, '#ffe3a6', '#ffc391', '#8fcacb', '#4f9fb2')
+      : i % 3 === 1 ? lin(x - rx, 0, x + rx, 0, '#b8d160', '#79b655', '#3f8f5c')
+      : lin(x - rx, y - ry, x + rx, y + ry, '#fff0c0', '#b9dccb', '#6fb7c0', '#3d8fa5');
+    oval(x, y, rx - 7, ry - 4.5, top);
+    if (i % 3 === 1) {
+      g.save(); g.beginPath(); g.ellipse(x, y, rx - 9, ry - 6, 0, 0, TAU); g.clip(); g.lineWidth = 2.2;
+      for (let yy = y - ry; yy < y + ry; yy += 9) for (let xx = x - rx + R() * 10; xx < x + rx; xx += 12) {
+        g.strokeStyle = R() > .45 ? 'rgba(33,104,66,.6)' : 'rgba(226,234,140,.75)'; g.beginPath(); g.moveTo(xx, yy + 5); g.quadraticCurveTo(xx + 1, yy, xx + 3, yy - 3); g.stroke();
+      }
+      g.restore();
+    } else if (i < 5) {
+      g.save(); g.beginPath(); g.ellipse(x, y, rx - 9, ry - 6, 0, 0, TAU); g.clip(); g.lineWidth = 2.2; g.strokeStyle = 'rgba(255,255,240,.65)';
+      for (let k = 0; k < 16; k++) { const xx = x - rx + R() * rx * 1.1, yy = y - ry * .2 + R() * ry * 1.2, w = 16 + R() * 44; g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx + w, yy); g.stroke(); }
+      g.strokeStyle = 'rgba(40,110,84,.65)';
+      for (let k = 0; k < rx / 9; k++) { const a = R() * TAU, q = .55 + R() * .4, xx = x + Math.cos(a) * rx * q, yy = y + Math.sin(a) * ry * q; g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx - 3, yy - 9); g.moveTo(xx, yy); g.lineTo(xx + 3, yy - 8); g.stroke(); }
+      g.restore();
+    }
+  });
+
+  // Stilt house
+  const poly = (fill, ...p) => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = fill; g.fill(); };
+  oval(866, 650, 92, 13, 'rgba(24,84,62,.45)');
+  for (const [x, y] of [[792, 640], [826, 650], [866, 652], [906, 648], [922, 638]]) { poly('#4a2f28', [x - 4, 596], [x + 4, 596], [x + 4, y], [x - 4, y]); poly('#b9774a', [x - 4, 596], [x - 1, 596], [x - 1, y], [x - 4, y]); }
+  poly('#5d3a2c', [778, 594], [934, 594], [934, 604], [778, 604]); poly('#e0a262', [778, 592], [934, 592], [934, 596], [778, 596]);
+  poly(lin(790, 0, 922, 0, '#e6a867', '#b8703f'), [790, 544], [922, 544], [922, 593], [790, 593]);
+  g.strokeStyle = 'rgba(98,52,32,.45)'; g.lineWidth = 2; for (let x = 802; x < 920; x += 12) { g.beginPath(); g.moveTo(x, 546); g.lineTo(x, 592); g.stroke(); }
+  poly('#5b3127', [846, 556], [868, 556], [868, 593], [846, 593]); poly('#ffe08a', [806, 558], [830, 558], [830, 576], [806, 576]); poly('#ffe08a', [884, 558], [908, 558], [908, 576], [884, 576]);
+  g.strokeStyle = '#5b3127'; g.beginPath(); g.moveTo(818, 558); g.lineTo(818, 576); g.moveTo(896, 558); g.lineTo(896, 576); g.stroke();
+  g.beginPath(); g.moveTo(760, 556); g.quadraticCurveTo(792, 530, 796, 474); g.quadraticCurveTo(856, 506, 916, 474); g.quadraticCurveTo(920, 530, 952, 556); g.quadraticCurveTo(856, 540, 760, 556); g.closePath();
+  g.fillStyle = lin(770, 480, 940, 550, '#e2683f', '#8f3527'); g.fill();
+  g.save(); g.clip(); g.lineWidth = 2.4;
+  for (let k = 0; k < 6; k++) { g.strokeStyle = k % 2 ? 'rgba(90,26,22,.35)' : 'rgba(255,196,130,.4)'; g.beginPath(); g.moveTo(750, 498 + k * 12); g.quadraticCurveTo(856, 522 + k * 9, 960, 498 + k * 12); g.stroke(); }
+  g.restore();
+  g.beginPath(); g.moveTo(796, 474); g.quadraticCurveTo(856, 506, 916, 474); g.lineWidth = 6; g.strokeStyle = '#ffc27c'; g.lineCap = 'round'; g.stroke();
+  g.lineWidth = 3; g.strokeStyle = '#7a4a30'; g.beginPath(); g.moveTo(780, 598); g.lineTo(758, 646); g.moveTo(792, 598); g.lineTo(772, 648); for (let k = 1; k < 5; k++) { g.moveTo(780 - k * 4.6, 598 + k * 10); g.lineTo(792 - k * 4.2, 598 + k * 10); } g.stroke();
+
+  // Palms
+  const palm = (x, y, h, lean, s, dark, mid, lit) => {
+    const tx = x + lean, ty = y - h, qx = x + lean * .15, qy = y - h * .55, P = t => [(1 - t) ** 2 * x + 2 * t * (1 - t) * qx + t * t * tx, (1 - t) ** 2 * y + 2 * t * (1 - t) * qy + t * t * ty];
+    for (const [shift, k, col] of [[0, 1, '#5a4034'], [-.28, .42, '#c98f5d']]) {
+      g.beginPath();
+      for (let i = 0; i <= 16; i++) { const [a, b] = P(i / 16), w = s * (9 - 4.5 * i / 16); g.lineTo(a + shift * w - w * k, b); }
+      for (let i = 16; i >= 0; i--) { const [a, b] = P(i / 16), w = s * (9 - 4.5 * i / 16); g.lineTo(a + shift * w + w * k, b); }
+      g.closePath(); g.fillStyle = col; g.fill();
+    }
+    g.lineWidth = 1.6 * s; g.strokeStyle = 'rgba(46,30,26,.5)'; g.beginPath();
+    for (let i = 1; i < 18; i++) { const [a, b] = P(i / 18); g.moveTo(a - 7 * s, b); g.quadraticCurveTo(a, b + 4 * s, a + 7 * s, b); } g.stroke();
+    const L = 118 * s, frond = (a, len, col) => {
+      const ex = tx + Math.cos(a) * len, ey = ty + Math.sin(a) * len * .8 + len * .42, mx = tx + Math.cos(a) * len * .55, my = ty + Math.sin(a) * len * .95 - len * .12;
+      g.strokeStyle = col; g.lineCap = 'round';
+      for (let i = 1; i <= 22; i++) {
+        const t = i / 22, px = (1 - t) ** 2 * tx + 2 * t * (1 - t) * mx + t * t * ex, py = (1 - t) ** 2 * ty + 2 * t * (1 - t) * my + t * t * ey;
+        const dx = 2 * (1 - t) * (mx - tx) + 2 * t * (ex - mx), dy = 2 * (1 - t) * (my - ty) + 2 * t * (ey - my), d = Math.hypot(dx, dy) || 1, ll = len * .27 * Math.sin(Math.PI * (.12 + t * .84));
+        g.lineWidth = s * (3.6 - 1.6 * t);
+        for (const side of [-1, 1]) { g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + dx / d * ll * .5 - dy / d * side * ll * .45, py + dy / d * ll * .5 + dx / d * side * ll * .45, px + dx / d * ll * .75 - dy / d * side * ll * .6, py + dy / d * ll * .75 + dx / d * side * ll * .6 + ll * .3); g.stroke(); }
+      }
+      g.lineWidth = 3 * s; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
+    };
+    [-2.9, -2.3, -1.2, -.5, .1, 3.3].forEach(a => frond(a, L, dark));
+    [-2.65, -1.75, -.85, -.2, 3.05].forEach(a => frond(a, L * .95, mid));
+    [-3, -2.45, -2, -1.45].forEach(a => frond(a, L * .82, lit));
+    for (const [a, b] of [[-7, 8], [6, 10], [0, 15]]) { oval(tx + a * s, ty + b * s, 7 * s, 8 * s, '#6e4a2c'); oval(tx + (a - 2) * s, ty + (b - 2) * s, 3 * s, 3.5 * s, '#d49a55'); }
+  };
+  palm(1086, 800, 262, 46, .86, '#14534b', '#2a7a55', '#7fb457');
+  palm(1012, 742, 176, -30, .62, '#185a50', '#327f57', '#8dbd5c');
+  palm(206, 880, 330, 62, 1.02, '#114a46', '#256f52', '#86b850');
+  palm(92, 930, 480, -14, 1.28, '#0e433f', '#1f684e', '#79af4c');
+
+  // Broad leaves in the lower left corner
+  const leaf = (x, y, a, len, w, col, rib) => {
+    g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(len * .25, -w, len * .75, -w * .9, len, 0); g.bezierCurveTo(len * .75, w * .7, len * .25, w * .8, 0, 0); g.fillStyle = col; g.fill();
+    g.lineWidth = 3; g.strokeStyle = rib; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * .5, -w * .12, len * .96, 0); g.stroke();
+    g.lineWidth = 1.5; g.beginPath(); for (let i = 1; i < 9; i++) { const t = i / 9; g.moveTo(len * t, -w * .05); g.lineTo(len * (t + .07), -w * .55 * Math.sin(Math.PI * t)); g.moveTo(len * t, 0); g.lineTo(len * (t + .07), w * .45 * Math.sin(Math.PI * t)); } g.stroke(); g.restore();
+  };
+  leaf(-20, 930, -1.05, 210, 40, '#14564b', '#4b9462'); leaf(330, 950, -1.95, 170, 34, '#1a6150', '#5aa065'); leaf(30, 950, -.62, 270, 42, '#2b7a53', '#a9cf6a'); leaf(300, 960, -1.35, 190, 36, '#3b8f55', '#c3dd78'); leaf(150, 960, -.95, 190, 40, '#5da552', '#dcea8e');
+
+  // Birds
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#1f4c5c';
+  for (const [x, y, s] of [[470, 176, 1.25], [522, 150, 1], [556, 190, .85], [430, 140, .75], [604, 128, .7], [1064, 330, .8], [1106, 306, .95]]) {
+    g.lineWidth = 4 * s; g.beginPath(); g.moveTo(x - 20 * s, y - 6 * s); g.quadraticCurveTo(x - 9 * s, y - 15 * s, x, y); g.quadraticCurveTo(x + 9 * s, y - 15 * s, x + 21 * s, y - 8 * s); g.stroke();
+  }
+  return c;
+}
+
+/* ------------------------------------------------------------------ *
+ * Cutting: every inner edge is generated once and shared by both
+ * neighbours, one of which walks it backwards.
+ * ------------------------------------------------------------------ */
+function chooseGrid(aspect, want) {
+  let best = null;
+  for (let c = 2; c <= 32; c++) for (let r = 2; r <= 32; r++) {
+    const cost = Math.log(c * r / want) ** 2 + Math.log(aspect / (c / r)) ** 2; // squared: a bit off on both beats far off on one
+    if (!best || cost < best.cost) best = { cost, cols: c, rows: r };
+  }
+  return best;
+}
+
+// Ten points = three cubic beziers from corner A to corner B with a necked knob in the middle
+function makeEdge(ax, ay, bx, by, size, rand) {
+  const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len;
+  const flip = rand() < .5 ? -1 : 1, j = () => (rand() - .5) * 2;
+  const t = size * (.1 + j() * .009), mid = len * (.5 + j() * .045), d = size * j() * .014, lift = size * j() * .018;
+  const a = size * j() * .035, e = size * j() * .035;
+  return [
+    [0, 0], [len * .2, a], [mid + d, -t + lift], [mid - t, t + lift],
+    [mid - 2 * t - d, 3 * t + lift], [mid + 2 * t - d, 3 * t + lift], [mid + t, t + lift],
+    [mid + d, -t + lift], [len * .8, e], [len, 0]
+  ].map(([s, n]) => [ax + ux * s - uy * n * flip, ay + uy * s + ux * n * flip]);
+}
+
+function cutPieces(cols, rows, w, h, seed) {
+  const rand = rng(seed), cw = w / cols, ch = h / rows, size = Math.min(cw, ch), H = [], V = [];
+  for (let r = 0; r <= rows; r++) { H[r] = []; for (let c = 0; c < cols; c++) H[r][c] = r && r < rows ? makeEdge(c * cw, r * ch, (c + 1) * cw, r * ch, size, rand) : null; }
+  for (let r = 0; r < rows; r++) { V[r] = []; for (let c = 0; c <= cols; c++) V[r][c] = c && c < cols ? makeEdge(c * cw, r * ch, c * cw, (r + 1) * ch, size, rand) : null; }
+  const walk = (path, edge, back, x, y) => {
+    if (!edge) { path.lineTo(x, y); return; }
+    const p = back ? edge.slice().reverse() : edge;
+    for (let i = 1; i < 10; i += 3) path.bezierCurveTo(p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], p[i + 2][0], p[i + 2][1]);
+  };
+  const out = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const path = new Path2D(), x0 = c * cw, y0 = r * ch, x1 = x0 + cw, y1 = y0 + ch;
+    path.moveTo(x0, y0);
+    walk(path, H[r][c], false, x1, y0); walk(path, V[r][c + 1], false, x1, y1);
+    walk(path, H[r + 1][c], true, x0, y1); walk(path, V[r][c], true, x0, y0);
+    path.closePath();
+    out.push({ i: out.length, c, r, x: x0, y: y0, cx: x0 + cw / 2, cy: y0 + ch / 2, path, edge: !r || !c || r === rows - 1 || c === cols - 1 });
+  }
+  return { cols, rows, cw, ch, size, reach: size * .33, pieces: out };
+}
+
+/* ------------------------------------------------------------------ *
+ * Game state. The photo is always 1000 units wide. A group stores only
+ * its offset from the solved position, so (0,0) means "in place".
+ * ------------------------------------------------------------------ */
+const BW = 1000;
+let photo = null, photoId = null, isSample = true, BH = 750;
+let cut = null, want = 24, seed = 1;
+let loose = [];                 // draw order, last one is on top
+let locked = null;              // everything already fixed to the board
+let owner = [];                 // piece index -> group
+let nextId = 1, startLinked = 0;
+let L = null, base = null;      // current layout, and the layout loose positions were last committed in
+let sprites = null, spriteS = 0, boardPhoto = null;
+let drag = null, picked = null, edgesOnly = false;
+let anim = null, flashes = [], win = null;
+let elapsed = 0, runningSince = 0, started = false;
+let colors = {};
+let room = null;                // main bareng: null while playing alone
+let vt = null;                  // the shared table of a room, measured like a screen of its own
+let quiet = false;              // replaying moves: no flashes
+
+const makeGroup = (pieces, ox = 0, oy = 0) => {
+  const g = { id: nextId++, pieces, ox, oy };
+  shapeGroup(g); return g;
+};
+function shapeGroup(g) {
+  g.path = new Path2D(); g.edge = false;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const p of g.pieces) {
+    g.path.addPath(p.path); owner[p.i] = g; g.edge = g.edge || p.edge;
+    x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + cut.cw); y1 = Math.max(y1, p.y + cut.ch);
+  }
+  g.box = { x0, y0, x1, y1 };
+}
+const total = () => cut.pieces.length;
+const linkedCount = () => locked.pieces.length + loose.reduce((n, g) => n + (g.pieces.length > 1 ? g.pieces.length : 0), 0);
+const hasProgress = () => !win && linkedCount() > startLinked;
+const isDim = g => edgesOnly && !g.edge;
+
+/* ---------------------------- Layout ------------------------------ */
+function measure() {
+  const W = Math.max(200, stage.clientWidth), H = Math.max(140, stage.clientHeight), dpr = Math.min(2, window.devicePixelRatio || 1);
+  return room ? roomLayout(W, H, dpr) : soloLayout(W, H, dpr, BH);
+}
+// The layout that decides where pieces may lie: the screen when alone, the shared table in a room
+const plan = () => vt || L;
+function soloLayout(W, H, dpr, units) {
+  const aspect = BW / units, tall = W / H < 1.12, short = H < 400;
+  const cap = short ? 0 : W < 430 ? 50 : 30, rim = Math.min(W, H) < 560 ? 8 : 12;
+  let bw, bh, bx, by;
+  if (tall) {
+    bw = Math.min(W * (W < 520 ? .88 : .8), H * (aspect < 1 ? .5 : .4) * aspect); bh = bw / aspect;
+    bx = (W - bw) / 2; by = rim + 10;
+  } else {
+    bw = Math.min(W * .56, H * (short ? .8 : .72) * aspect, Math.sqrt(W * H * .265 * aspect)); bh = bw / aspect;
+    bx = (W - bw) / 2; by = Math.max(rim + 8, (H - bh - cap) * .2);
+  }
+  bx = Math.round(bx * dpr) / dpr; by = Math.round(by * dpr) / dpr;
+  return { W, H, dpr, tall, cap, rim, bx, by, bw, bh, scale: bw / BW };
+}
+const commitBase = () => { base = L; for (const g of loose) { g.hx = g.ox; g.hy = g.oy; } };
+
+function resize() {
+  if (!cut) return;
+  const n = measure();
+  if (L && n.W === L.W && n.H === L.H && n.dpr === L.dpr) return;
+  if (room) { L = n; fitCanvas(); viewChanged(); if (win) placeWin(); return; }
+  if (drag) endDrag(false);
+  finishAnim();
+  L = n; fitCanvas(); relayout(); paintTable();
+  if (win) placeWin();
+  clearTimeout(resize.timer); resize.timer = setTimeout(() => { buildSprites(); refresh(); }, 140);
+  refresh();
+}
+function fitCanvas() {
+  const w = Math.round(L.W * L.dpr), h = Math.round(L.H * L.dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+}
+// Carry loose groups from the layout they were placed in to the current one: things on the
+// board stay aligned with it, things beside it keep their share of the space on that side.
+function relayout() {
+  const o = base, n = L;
+  if (!o) return;
+  const map = (v, b0, len0, size0, b1, len1, size1) =>
+    v < b0 ? v / b0 * b1 : v > b0 + len0 ? b1 + len1 + (v - b0 - len0) / Math.max(1, size0 - b0 - len0) * (size1 - b1 - len1) : b1 + (v - b0) / len0 * len1;
+  const strays = [];
+  for (const g of loose) {
+    const cx = (g.box.x0 + g.box.x1) / 2, cy = (g.box.y0 + g.box.y1) / 2, x = o.bx + (cx + g.hx) * o.scale, y = o.by + (cy + g.hy) * o.scale;
+    g.ox = g.hx; g.oy = g.hy;
+    if (x > o.bx && x < o.bx + o.bw && y > o.by && y < o.by + o.bh) { clampGroup(g); continue; }
+    if (o.tall !== n.tall && g.pieces.length === 1) { strays.push(g); continue; }
+    g.ox = (map(x, o.bx, o.bw, o.W, n.bx, n.bw, n.W) - n.bx) / n.scale - cx;
+    g.oy = (map(y, o.by, o.bh, o.H, n.by, n.bh, n.H) - n.by) / n.scale - cy;
+    if (o.W !== n.W || o.H !== n.H) pullIn(g);
+    clampGroup(g);
+  }
+  if (strays.length) placeSingles(strays, rng(seed ^ 77), loose.filter(g => g.pieces.length > 1).map(g => screenBox(g)));
+}
+// After a resize, a joined group that fits on the table is shown whole
+function pullIn(g) {
+  const b = screenBox(g);
+  if (b.x1 - b.x0 < L.W - 8) g.ox += (Math.max(0, 4 - b.x0) - Math.max(0, b.x1 - L.W + 4)) / L.scale;
+  if (b.y1 - b.y0 < L.H - 8) g.oy += (Math.max(0, 4 - b.y0) - Math.max(0, b.y1 - L.H + 4)) / L.scale;
+}
+// At least one piece centre must stay on the table, so a group can always be grabbed
+function clampGroup(g) {
+  const L = plan(), padX = Math.min(26, cut.cw * L.scale * .45) / L.scale, padY = Math.min(26, cut.ch * L.scale * .45) / L.scale;
+  const x0 = -L.bx / L.scale + padX, x1 = (L.W - L.bx) / L.scale - padX, y0 = -L.by / L.scale + padY, y1 = (L.H - L.by) / L.scale - padY;
+  let best = null;
+  for (const p of g.pieces) {
+    const x = p.cx + g.ox, y = p.cy + g.oy, dx = clamp(x, x0, x1) - x, dy = clamp(y, y0, y1) - y, d = dx * dx + dy * dy;
+    if (!best || d < best.d) best = { d, dx, dy };
+    if (!d) return;
+  }
+  g.ox += best.dx; g.oy += best.dy;
+}
+const screenBox = (g, L = plan()) => ({ x0: L.bx + (g.box.x0 + g.ox) * L.scale, y0: L.by + (g.box.y0 + g.oy) * L.scale, x1: L.bx + (g.box.x1 + g.ox) * L.scale, y1: L.by + (g.box.y1 + g.oy) * L.scale });
+const overlaps = (a, b, m = 0) => a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.y0 < b.y1 + m && a.y1 > b.y0 - m;
+const boardBox = (L = plan()) => ({ x0: L.bx - L.rim, y0: L.by - L.rim, x1: L.bx + L.bw + L.rim, y1: L.by + L.bh + L.rim + L.cap });
+
+// Free strips around the board, filled with an even grid of slots as loose as the room allows
+function placeSingles(list, rand, obstacles = []) {
+  const L = plan(), b = boardBox(), cw = cut.cw * L.scale, ch = cut.ch * L.scale, pad = 3;
+  const strips = L.tall
+    ? [[pad, b.y1, L.W - pad, L.H - pad], [pad, pad, b.x0, b.y1 - L.cap], [b.x1, pad, L.W - pad, b.y1 - L.cap]]
+    : [[pad, pad, b.x0, L.H - pad], [b.x1, pad, L.W - pad, L.H - pad], [b.x0, pad, b.x1, b.y0], [b.x0, b.y1, b.x1, L.H - pad]];
+  let slots = [], k = 1.9;
+  for (; k > .3; k -= .03) {
+    slots = [];
+    for (const [x0, y0, x1, y1] of strips) {
+      const w = x1 - x0, h = y1 - y0;
+      if (w < cw * 1.35 || h < ch * 1.35) continue;
+      const mx = Math.min(w / 2, cw * .78), my = Math.min(h / 2, ch * .78), sw = w - 2 * mx, sh = h - 2 * my;
+      const nx = 1 + Math.floor(sw / (k * cw) + 1e-6), ny = 1 + Math.floor(sh / (k * ch) + 1e-6);
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+        const x = nx > 1 ? x0 + mx + sw * i / (nx - 1) : x0 + w / 2, y = ny > 1 ? y0 + my + sh * j / (ny - 1) : y0 + h / 2;
+        const box = { x0: x - cw / 2, y0: y - ch / 2, x1: x + cw / 2, y1: y + ch / 2 };
+        if (!obstacles.some(o => overlaps(o, box, 2))) slots.push([x, y]);
+      }
+    }
+    if (slots.length >= list.length) break;
+  }
+  if (!slots.length) for (let i = 0; i < list.length; i++) slots.push([cw / 2 + rand() * (L.W - cw), ch / 2 + rand() * (L.H - ch)]);
+  shuffle(slots, rand);
+  const wob = clamp(k - .9, 0, .35) * .2;
+  list.forEach((g, i) => {
+    const [x, y] = slots[i % slots.length], p = g.pieces[0];
+    g.ox = (x + (rand() - .5) * cw * wob - L.bx) / L.scale - p.cx; g.oy = (y + (rand() - .5) * ch * wob - L.by) / L.scale - p.cy;
+    clampGroup(g);
+  });
+}
+function tidy() {
+  if (win || (room && (drag || !canPlay()))) return;
+  finishAnim();
+  const before = loose.filter(g => !g.hold).map(g => [g, g.ox, g.oy]);
+  arrange(); commitBase(); picked = null;
+  glide(before, 420, 0);
+  if (room) sendOp({ k: 'tidy' }); else save();
+}
+function arrange() {
+  const L = plan(), taken = loose.filter(busyElsewhere).map(g => screenBox(g)), b = boardBox(), movable = loose.filter(g => !busyElsewhere(g));
+  for (const g of movable.filter(g => g.pieces.length > 1).sort((a, z) => z.pieces.length - a.pieces.length)) {
+    const s = screenBox(g), w = s.x1 - s.x0, h = s.y1 - s.y0;
+    let best = null;
+    const free = q => !overlaps(b, q, 6) && !taken.some(o => overlaps(o, q, 10));
+    for (let x = 6; x + w <= L.W - 6; x += 12) for (let y = 6; y + h <= L.H - 6; y += 12) {
+      const q = { x0: x, y0: y, x1: x + w, y1: y + h }, d = Math.hypot(x - s.x0, y - s.y0);
+      if ((!best || d < best.d) && free(q)) best = { d, q };
+    }
+    if (best) { g.ox += (best.q.x0 - s.x0) / L.scale; g.oy += (best.q.y0 - s.y0) / L.scale; }
+    clampGroup(g); taken.push(screenBox(g));
+  }
+  placeSingles(movable.filter(g => g.pieces.length === 1), Math.random, taken);
+}
+
+/* --------------------------- Sprites ------------------------------ */
+function buildSprites() {
+  // Zoomed in, sprites stop growing at about 6 million pixels for the whole picture and are stretched from there
+  const S = room ? Math.min(L.scale * L.dpr, Math.max(vt.scale, Math.sqrt(6e6 / (BW * BH)))) : L.scale * L.dpr, m = cut.reach, light = Math.max(1, 1.5 * L.dpr * clamp(cut.size * L.scale / 60, .55, 1.2));
+  boardPhoto = mk(BW * S, BH * S);
+  let q = boardPhoto.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(photo, 0, 0, boardPhoto.width, boardPhoto.height);
+  sprites = cut.pieces.map(p => {
+    const x = Math.floor((p.x - m) * S), y = Math.floor((p.y - m) * S), w = Math.ceil((p.x + cut.cw + m) * S) - x, h = Math.ceil((p.y + cut.ch + m) * S) - y, c = mk(w, h);
+    q = c.getContext('2d');
+    q.save(); q.setTransform(S, 0, 0, S, -x, -y); q.clip(p.path); q.setTransform(1, 0, 0, 1, 0, 0);
+    const sx = Math.max(0, x), sy = Math.max(0, y), sw = Math.min(boardPhoto.width, x + w) - sx, sh = Math.min(boardPhoto.height, y + h) - sy;
+    q.drawImage(boardPhoto, sx, sy, sw, sh, sx - x, sy - y, sw, sh);
+    // Card bevel: the outline nudged inwards from each side, clipped to the piece
+    for (const [d, col] of [[-.55, 'rgba(6,26,30,.42)'], [.55, 'rgba(255,255,255,.62)']]) {
+      q.setTransform(S, 0, 0, S, -x + d * light, -y + d * light); q.lineWidth = light / S; q.strokeStyle = col; q.stroke(p.path);
+    }
+    q.restore();
+    return { c, x, y, w, h };
+  });
+  spriteS = S;
+}
+
+/* --------------------------- Drawing ------------------------------ */
+const probe = document.createElement('i'); probe.className = 'sr'; probe.setAttribute('aria-hidden', 'true'); document.body.append(probe);
+function readColors() {
+  const get = name => { probe.style.color = `var(--${name})`; return getComputedStyle(probe).color; };
+  colors = {};
+  for (const [k, v] of Object.entries({ table: 'table', mark: 'table-mark', tray: 'tray', rim: 'tray-rim', line: 'tray-line', shade: 'tray-shade', ink: 'ink', soft: 'ink-soft', seat1: 'seat1', seat2: 'seat2', ink1: 'coral-ink', ink2: 'seat2-ink' })) colors[k] = get(v);
+  const n = (colors.table.match(/[\d.]+/g) || [200]).map(Number);
+  colors.dark = n[0] + n[1] + n[2] < 380;
+  colors.shadow = colors.dark ? 'rgba(0,8,12,.5)' : 'rgba(18,62,72,.34)';
+  colors.lifted = colors.dark ? 'rgba(0,8,12,.4)' : 'rgba(18,62,72,.27)';
+}
+let tableArt = null, layer = null, layerDirty = true, raf = 0;
+function paintTable() {
+  if (room) return; // a room's table moves with the view, see drawTable
+  tableArt = mk(cv.width, cv.height);
+  const q = tableArt.getContext('2d'), size = clamp(Math.min(L.W, L.H) * .3, 130, 210), cols = Math.ceil(L.W / size) + 1, rows = Math.ceil(L.H / size) + 1;
+  q.fillStyle = colors.table; q.fillRect(0, 0, tableArt.width, tableArt.height);
+  q.setTransform(L.dpr, 0, 0, L.dpr, -size * .4 * L.dpr, -size * .3 * L.dpr); q.fillStyle = colors.mark;
+  for (const p of cutPieces(cols, rows, cols * size, rows * size, 4).pieces) if ((p.c + p.r) % 2) q.fill(p.path);
+}
+function roundBox(q, x, y, w, h, r) { q.beginPath(); q.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); }
+function drawTray(q, x, y, w, h, words) {
+  const r = L.rim;
+  q.save(); q.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+  roundBox(q, x - r, y - r + 5, w + 2 * r, h + 2 * r, r + 6); q.fillStyle = colors.shadow; q.fill();
+  roundBox(q, x - r, y - r, w + 2 * r, h + 2 * r, r + 6); q.fillStyle = colors.rim; q.fill();
+  roundBox(q, x - 2, y - 2, w + 4, h + 4, 4); q.fillStyle = colors.line; q.fill();
+  q.beginPath(); q.rect(x, y, w, h); q.fillStyle = colors.tray; q.fill();
+  // Shallow inner edge: the rim casts a soft step on the top and left
+  q.save(); q.clip();
+  for (const [d, a] of [[9, .45], [5, .65], [2.5, .9]]) { q.globalAlpha = a; q.fillStyle = colors.shade; q.fillRect(x, y, w, d); q.fillRect(x, y, d, h); }
+  q.restore();
+  if (words) {
+    q.fillStyle = colors.soft; q.textAlign = 'center'; q.textBaseline = 'middle';
+    q.font = '700 16px "Nunito Sans","Segoe UI",sans-serif';
+    if (!locked.pieces.length && (!room || w > 190)) { q.globalAlpha = .75; q.fillText('Susun fotonya di sini', x + w / 2, y + h / 2); q.globalAlpha = 1; }
+    if (room) drawRoomWords(q, x, y, w, h);
+    else if (L.cap) {
+      q.font = '700 14px "Nunito Sans","Segoe UI",sans-serif'; q.fillStyle = colors.ink;
+      const cut2 = PRIVACY.indexOf(', ') + 1, lines = L.cap > 30 ? [PRIVACY.slice(0, cut2), PRIVACY.slice(cut2 + 1)] : [PRIVACY];
+      lines.forEach((t, i) => q.fillText(t, x + w / 2, y + h + r + 18 + i * 18));
+    }
+  }
+  q.restore();
+}
+function groupPos(g, now) {
+  if (g.hold) return [g.hold.sx, g.hold.sy];
+  if (!anim || g.fx == null || (drag && drag.g === g)) return [g.ox, g.oy];
+  const e = easeIO((now - anim.t0 - (g.delay || 0)) / anim.dur);
+  return [g.fx + (g.ox - g.fx) * e, g.fy + (g.oy - g.fy) * e];
+}
+function drawGroup(q, g, now, up) {
+  const S = L.scale * L.dpr, [ox, oy] = groupPos(g, now), k = S / spriteS;
+  const X = Math.round((L.bx + ox * L.scale) * L.dpr), Y = Math.round((L.by + oy * L.scale) * L.dpr), d = L.dpr;
+  const dim = g !== locked && isDim(g);
+  if (dim) q.globalAlpha = .13;
+  else {
+    const put = (dx, dy, col) => { q.setTransform(S, 0, 0, S, X + dx * d, Y + dy * d); q.fillStyle = col; q.fill(g.path); };
+    if (up) { put(7, 11, colors.lifted); put(3, 5, colors.lifted); }
+    else if (g !== locked) put(1.5, 2.5, colors.shadow);
+    put(0, 0, 'rgba(10,34,38,.55)');
+    if (g === picked || g.hold) { q.lineWidth = 9 / L.scale; q.lineJoin = 'round'; q.strokeStyle = g.hold ? colors['seat' + g.hold.seat] : colors.dark ? '#ffd35c' : '#ff5a3c'; q.stroke(g.path); }
+  }
+  q.setTransform(1, 0, 0, 1, X, Y);
+  for (const p of g.pieces) {
+    const s = sprites[p.i];
+    if (k === 1) q.drawImage(s.c, s.x, s.y); else q.drawImage(s.c, s.x * k, s.y * k, s.w * k, s.h * k);
+  }
+  q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1;
+}
+function drawScene(q, now, lifted) {
+  drawTable(q);
+  drawTray(q, L.bx, L.by, L.bw, L.bh, true);
+  if (locked.pieces.length) drawGroup(q, locked, now);
+  for (const g of loose) if (!lifted.includes(g) && !(room && offScreen(g, now))) drawGroup(q, g, now, g === picked);
+}
+function drawTable(q) {
+  q.setTransform(1, 0, 0, 1, 0, 0);
+  if (!room) { q.drawImage(tableArt, 0, 0); return; }
+  const S = L.k * L.dpr;
+  q.fillStyle = colors.table; q.fillRect(0, 0, cv.width, cv.height);
+  q.save(); q.setTransform(S, 0, 0, S, L.tx * L.dpr, L.ty * L.dpr);
+  q.beginPath(); q.rect(0, 0, vt.W, vt.H); q.clip();
+  q.translate(-vt.tile * .4, -vt.tile * .3); q.fillStyle = colors.mark;
+  for (const p of vt.marks) q.fill(p);
+  q.restore();
+}
+function refresh() { layerDirty = true; invalidate(); }
+function invalidate() { if (!raf) raf = requestAnimationFrame(frame); }
+function frame(now) {
+  raf = 0;
+  if (!cut) return;
+  let busy = false, again = false;
+  if (anim) { if (now >= anim.end) { finishAnim(); if (raf) { cancelAnimationFrame(raf); raf = 0; } } else busy = true; }
+  if (win) { if (drawWin(now)) invalidate(); return; }
+  if (room && stepRoom(now)) again = true;
+  const lifted = room ? loose.filter(g => g.hold) : [];
+  if (drag) lifted.push(drag.g);
+  if (busy) drawScene(ctx, now, lifted);
+  else {
+    // While something is being dragged only that group is redrawn on top of a cached picture of the rest
+    if (layerDirty || !layer) {
+      if (!layer || layer.width !== cv.width || layer.height !== cv.height) layer = mk(cv.width, cv.height);
+      drawScene(layer.getContext('2d'), now, lifted); layerDirty = false;
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer, 0, 0);
+  }
+  for (const g of lifted) drawGroup(ctx, g, now, true);
+  if (room) for (const g of lifted) if (g.hold) drawTag(ctx, g);
+  flashes = flashes.filter(f => now - f.t0 < 300);
+  for (const f of flashes) {
+    const S = L.scale * L.dpr;
+    ctx.setTransform(S, 0, 0, S, (L.bx + f.g.ox * L.scale) * L.dpr, (L.by + f.g.oy * L.scale) * L.dpr);
+    ctx.fillStyle = `rgba(255,252,230,${.62 * (1 - Math.max(0, now - f.t0) / 300)})`; ctx.fill(f.path); busy = true;
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (busy || again) invalidate();
+}
+// Move groups from where they were to where they now are
+function glide(from, dur, spread, hold = 0, done) {
+  if (calm() || !from.length) { refresh(); if (done) done(); return; }
+  for (const [g, x, y] of from) { g.fx = x; g.fy = y; g.delay = hold + Math.random() * spread; }
+  const t0 = performance.now();
+  anim = { t0, dur, end: t0 + dur + spread + hold, done };
+  refresh();
+}
+function finishAnim() {
+  if (!anim) return;
+  const { done } = anim; anim = null;
+  for (const g of loose) g.fx = null;
+  layerDirty = true; invalidate();
+  if (done) done();
+}
+const flash = (path, g) => { if (!calm() && !quiet) flashes.push({ path, g, t0: performance.now() }); };
+
+/* ---------------------- Snapping and merging ---------------------- */
+function neighbours(p) {
+  const n = [], { cols, rows } = cut;
+  if (p.c) n.push(p.i - 1); if (p.c < cols - 1) n.push(p.i + 1);
+  if (p.r) n.push(p.i - cols); if (p.r < rows - 1) n.push(p.i + cols);
+  return n;
+}
+function lockGroup(g, glow) {
+  g.ox = g.oy = 0;
+  loose = loose.filter(o => o !== g);
+  if (glow) flash(glow, locked);
+  locked.pieces = locked.pieces.concat(g.pieces); shapeGroup(locked);
+  if (picked === g) picked = null;
+}
+// Drop a group: snap it to the board or to any true neighbour close to its right spot, then keep
+// going, because the merged group may now also touch others. Returns true if anything clicked.
+function settle(g) {
+  const tol = Math.max(cut.size * .18, Math.min(8 / L.scale, cut.size * .32));
+  const moved = g.path, count = g.pieces.length;
+  let hit = false, again = true, glow = moved;
+  while (again) {
+    again = false;
+    if (Math.hypot(g.ox, g.oy) < tol) { lockGroup(g, moved); return true; }
+    const seen = new Set([g, locked]);
+    for (const p of g.pieces) {
+      for (const i of neighbours(p)) {
+        const h = owner[i];
+        if (seen.has(h) || busyElsewhere(h)) continue;
+        seen.add(h);
+        if (Math.hypot(h.ox - g.ox, h.oy - g.oy) >= tol) continue;
+        if (!hit) { // the moved group lines up with the one lying still, and the smaller part lights up
+          g.ox = h.ox; g.oy = h.oy;
+          if (h.pieces.length < count) glow = h.path;
+        }
+        loose = loose.filter(o => o !== h);
+        if (picked === h) picked = g;
+        g.pieces = g.pieces.concat(h.pieces); shapeGroup(g);
+        hit = again = true; break;
+      }
+      if (again) break;
+    }
+  }
+  if (hit) { clampGroup(g); flash(glow, g); }
+  return hit;
+}
+// In a room op describes the drop, so it can be replayed if the other player was faster
+function afterDrop(g, op) {
+  const hit = (!op || op.k === 'drop') && settle(g);
+  commitBase(); showProgress(hit); refresh();
+  if (op) sendOp(op); else save();
+  if (locked.pieces.length === total()) { startWin(true); return; }
+  if (loose.length === 1 && loose[0].pieces.length === total()) { // whole picture, but off the board
+    const all = loose[0], from = [[all, all.ox, all.oy]];
+    all.ox = all.oy = 0; stopClock();
+    glide(from, 520, 0, 0, () => { lockGroup(all); startWin(true); });
+  }
+}
+
+/* --------------------------- Pointer ------------------------------ */
+const toUnits = (x, y) => [(x - L.bx) / L.scale, (y - L.by) / L.scale];
+function hitTest(x, y, slack) {
+  const [ux, uy] = toUnits(x, y);
+  const scan = pad => {
+    const reach = cut.reach + pad;
+    if (pad) ctx.lineWidth = pad * 2;
+    for (let i = loose.length - 1; i >= 0; i--) {
+      const g = loose[i], px = ux - (g.hold ? g.hold.sx : g.ox), py = uy - (g.hold ? g.hold.sy : g.oy);
+      if (isDim(g) || px < g.box.x0 - reach || px > g.box.x1 + reach || py < g.box.y0 - reach || py > g.box.y1 + reach) continue;
+      for (const p of g.pieces) {
+        if (px < p.x - reach || px > p.x + cut.cw + reach || py < p.y - reach || py > p.y + cut.ch + reach) continue;
+        if (ctx.isPointInPath(p.path, px, py) || (pad && ctx.isPointInStroke(p.path, px, py))) return g;
+      }
+    }
+    return null;
+  };
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  return scan(0) || scan(slack / L.scale);
+}
+const localPoint = e => { const r = cv.getBoundingClientRect(); return [clamp(e.clientX - r.left, 4, L.W - 4), clamp(e.clientY - r.top, 4, L.H - 4)]; };
+const raise = g => { const i = loose.indexOf(g); if (i >= 0) { loose.splice(i, 1); loose.push(g); } };
+
+cv.addEventListener('pointerdown', e => {
+  if (room && roomDown(e)) return;
+  if (drag || win || !cut || e.button !== 0 || !e.isPrimary) return;
+  finishAnim();
+  if (win) return;
+  const [x, y] = localPoint(e), g = hitTest(x, y, e.pointerType === 'mouse' ? 3 : 13);
+  if (picked) { picked = null; refresh(); }
+  if (!g) { if (room) pan = { id: e.pointerId, x, y }; return; }
+  if (g.hold) { notify(`Lagi dipegang ${g.hold.name}.`); return; }
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+  const at = loose.indexOf(g), [ux, uy] = toUnits(x, y);
+  raise(g);
+  drag = { g, id: e.pointerId, x, y, ux, uy, ox: g.ox, oy: g.oy, moved: false, at, home: [g.ox, g.oy], cx: e.clientX, cy: e.clientY };
+  if (room) tell('grab');
+  cv.style.cursor = 'grabbing'; refresh();
+});
+function dragTo(x, y) {
+  const [ux, uy] = toUnits(x, y);
+  drag.g.ox = drag.ox + ux - drag.ux; drag.g.oy = drag.oy + uy - drag.uy;
+}
+cv.addEventListener('pointermove', e => {
+  if (room && roomMove(e)) return;
+  if (!drag) {
+    if (e.pointerType === 'mouse' && cut && !win && !anim) { const [x, y] = localPoint(e); cv.style.cursor = hitTest(x, y, 3) ? 'grab' : ''; }
+    return;
+  }
+  if (e.pointerId !== drag.id) return;
+  const [x, y] = localPoint(e);
+  if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 2) return;
+  drag.moved = true; startClock();
+  drag.cx = e.clientX; drag.cy = e.clientY;
+  dragTo(x, y);
+  if (room) tellMove();
+  invalidate();
+});
+function endDrag(snap) {
+  const d = drag; drag = null; cv.style.cursor = '';
+  if (!d) return;
+  try { cv.releasePointerCapture(d.id); } catch {}
+  if (room) { dropInRoom(d, snap); return; }
+  clampGroup(d.g);
+  if (d.moved && snap) afterDrop(d.g); else { commitBase(); refresh(); if (d.moved) save(); }
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(type, e => { if (room) roomUp(e); if (drag && e.pointerId === drag.id) endDrag(true); });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+/* --------------------------- Keyboard ----------------------------- */
+cv.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !cut || win || (drag && !drag.kb)) return;
+  if (room && roomKey(e)) { e.preventDefault(); return; }
+  const key = e.key.toLowerCase(), step = (e.shiftKey ? 48 : 8) / L.scale;
+  const move = { arrowleft: [-step, 0], arrowright: [step, 0], arrowup: [0, -step], arrowdown: [0, step] }[key];
+  if (key === 'n' || key === 'p') {
+    finishAnim();
+    const list = loose.filter(g => !isDim(g) && !g.hold).sort((a, b) => a.pieces[0].i - b.pieces[0].i);
+    if (!list.length) return;
+    const at = list.indexOf(picked);
+    picked = list[at < 0 ? (key === 'n' ? 0 : list.length - 1) : (at + (key === 'n' ? 1 : -1) + list.length) % list.length];
+    raise(picked); say(`Keping kepilih, ${list.indexOf(picked) + 1} dari ${list.length} yang masih lepas.`); refresh();
+  } else if (move && picked) {
+    finishAnim(); startClock(); picked.ox += move[0]; picked.oy += move[1]; clampGroup(picked); commitBase(); refresh(); save();
+  } else if (key === 'enter' && picked) {
+    const before = linkedCount(), g = picked; startClock(); afterDrop(g);
+    if (!win && linkedCount() === before) say('Belum pas di situ.');
+  } else if (key === 'escape' && picked) { picked = null; refresh(); }
+  else return;
+  e.preventDefault();
+});
+
+/* ------------------------ Clock and texts ------------------------- */
+const played = () => room ? room.net.clock.ms + (room.net.clock.on ? performance.now() - room.net.clock.at : 0) : elapsed + (runningSince ? performance.now() - runningSince : 0);
+const clockText = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), two = n => String(n).padStart(2, '0'); return (h ? h + ':' : '') + two(Math.floor(s / 60) % 60) + ':' + two(s % 60); };
+const spokenTime = ms => {
+  const s = Math.max(1, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return [h && `${h}\u00a0jam`, m && `${m}\u00a0menit`, s % 60 && `${s % 60}\u00a0detik`].filter(Boolean).join(' ');
+};
+const showClock = () => { $('timer').textContent = clockText(played()); };
+function startClock() { if (room) return; started = true; if (!runningSince && !win && !document.hidden) runningSince = performance.now(); }
+function stopClock() { elapsed = played(); runningSince = 0; started = false; showClock(); }
+setInterval(() => { if (runningSince || room) showClock(); }, 500);
+setInterval(() => { if (runningSince && !drag) saveNow(); }, 5000); // keeps the clock roughly right after a crash or reload
+document.addEventListener('visibilitychange', () => {
+  if (room) { if (!document.hidden) room.net.poke(); return; }
+  if (document.hidden) { elapsed = played(); runningSince = 0; saveNow(); }
+  else if (started && !win) startClock();
+});
+addEventListener('pagehide', () => { if (room) room.net.leaveSoft(); else saveNow(); });
+addEventListener('pageshow', e => { if (room && e.persisted) room.net.poke(); });
+addEventListener('online', () => { if (room) room.net.poke(); });
+
+let sayTimer = 0;
+const say = text => { clearTimeout(sayTimer); $('live').textContent = ''; sayTimer = setTimeout(() => { $('live').textContent = text; }, 40); };
+function showProgress(announce) {
+  const text = `${linkedCount()} dari ${total()} nyambung`;
+  $('progress').textContent = text;
+  if (announce) say(text);
+}
+let noticeTimer = 0;
+function notify(text, stay) {
+  clearTimeout(noticeTimer); closeConfirm();
+  $('notice-text').textContent = text; $('notice').hidden = false; say(text);
+  if (!stay) noticeTimer = setTimeout(() => { $('notice').hidden = true; }, 4500);
+}
+const hideNotice = () => { clearTimeout(noticeTimer); $('notice').hidden = true; };
+$('notice-close').addEventListener('click', () => { hideNotice(); cv.focus({ preventScroll: true }); });
+
+let ask = null;
+function confirmFirst(text, label, yes, no, from) {
+  hideNotice(); ask = { yes, no, from };
+  $('confirm-yes').textContent = label;
+  $('confirm-text').textContent = text; $('confirm').hidden = false; $('confirm-no').focus();
+}
+function closeConfirm(ok) {
+  if (!ask) return;
+  const a = ask; ask = null; $('confirm').hidden = true;
+  if (ok) a.yes(); else if (a.no) a.no();
+  if (ok !== undefined) a.from.focus();
+}
+$('confirm-yes').addEventListener('click', () => closeConfirm(true));
+$('confirm-no').addEventListener('click', () => closeConfirm(false));
+$('confirm').addEventListener('keydown', e => { if (e.key === 'Escape') closeConfirm(false); });
+
+/* ------------------------------ Win ------------------------------- */
+const CONFETTI = ['#ff5a3c', '#ffd35c', '#f4fbfb', '#2f8fa3', '#14302f'];
+const winWords = () => `${total()} keping kesusun dalam ${spokenTime(played())}.`;
+function startWin(party) {
+  if (win) return;
+  stopClock(); picked = null; flashes = [];
+  for (const id of helpers) $(id).disabled = true;
+  $('btn-ref').setAttribute('aria-pressed', 'false'); $('ref').hidden = true; closeConfirm(); hideNotice();
+  $('win-text').textContent = winWords();
+  const panel = $('win'); panel.classList.add('pre'); panel.hidden = false;
+  const still = !party || calm();
+  win = { t0: performance.now() - (still ? 1e5 : 0), shown: false, party: party && !calm(), bits: [] };
+  placeWin();
+  if (win.party) {
+    const r = win.rect;
+    for (let i = 0; i < 130; i++) win.bits.push({ x: r.x + Math.random() * r.w, y: -20 - Math.random() * 90, vx: (Math.random() - .5) * 150, vy: 60 + Math.random() * 170, w: 7 + Math.random() * 7, h: 9 + Math.random() * 9, a: Math.random() * 6, spin: (Math.random() - .5) * 9, tip: 2 + Math.random() * 5, col: CONFETTI[i % CONFETTI.length], late: Math.random() * 500 });
+  }
+  if (room) showRoom();
+  if (party) say(`Selesai. ${$('win-text').textContent}`);
+  cv.style.cursor = ''; saveNow(); invalidate();
+}
+// Picture and panel share the table side by side (or stacked), so the panel never covers the photo
+function placeWin() {
+  const p = $('win'), gap = 20 + L.rim, edge = 16 + L.rim, aspect = BW / BH, pw = p.offsetWidth, ph = p.offsetHeight;
+  let w, h, x, y;
+  if (room ? L.W / L.H < 1.12 : L.tall) { // a wide room table can sit on a tall screen
+    w = Math.min(L.W - 2 * edge, (L.H - ph - gap - edge - 14) * aspect); h = w / aspect;
+    const top = Math.max(edge, (L.H - h - gap - ph) / 2); x = (L.W - w) / 2; y = top;
+    p.style.left = (L.W - pw) / 2 + 'px'; p.style.top = y + h + gap + 'px';
+  } else {
+    w = Math.min(L.W - pw - gap - 2 * edge, (L.H - 2 * edge - 6) * aspect); h = w / aspect;
+    x = (L.W - w - gap - pw) / 2; y = (L.H - h) / 2;
+    p.style.left = x + w + gap + 'px'; p.style.top = clamp((L.H - ph) / 2, 8, L.H) + 'px';
+  }
+  win.rect = { x, y, w, h };
+}
+function drawWin(now) {
+  const t = now - win.t0, fade = clamp(t / 650, 0, 1), e = easeIO((t - 700) / 700), r = win.rect, mix = (a, b) => a + (b - a) * e;
+  const x = mix(L.bx, r.x), y = mix(L.by, r.y), w = mix(L.bw, r.w), h = mix(L.bh, r.h);
+  drawTable(ctx);
+  drawTray(ctx, x, y, w, h, false);
+  if (fade < 1) drawGroup(ctx, locked, now);
+  ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0); ctx.globalAlpha = fade; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(photo, x, y, w, h); ctx.globalAlpha = 1;
+  if (t > 1250 && !win.shown) {
+    win.shown = true; $('win').classList.remove('pre');
+    if (document.activeElement === document.body || document.activeElement === cv) $('win').focus({ preventScroll: true });
+  }
+  let alive = t < 1500;
+  if (win.party && t < 4600) {
+    alive = true;
+    for (const b of win.bits) {
+      const s = (t - 250 - b.late) / 1000; if (s < 0) continue;
+      const px = b.x + b.vx * s + Math.sin(s * b.tip) * 12, py = b.y + b.vy * s + 95 * s * s;
+      if (py > L.H + 20) continue;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(b.a + b.spin * s); ctx.scale(1, Math.cos(s * b.tip * 2)); ctx.globalAlpha = clamp((4600 - t) / 500, 0, 1);
+      ctx.fillStyle = b.col; ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); ctx.restore();
+    }
+  }
+  return alive;
+}
+const helpers = ['btn-ref', 'btn-edge', 'btn-tidy']; // pointless once the picture is whole
+function clearWin() {
+  win = null; for (const id of helpers) $(id).disabled = false;
+  $('win').hidden = true; $('win').classList.add('pre');
+}
+
+/* ------------------------- Starting games ------------------------- */
+function setPhoto(canvas, sample, id) {
+  photo = canvas; isSample = sample; photoId = id; BH = BW * canvas.height / canvas.width;
+  const s = Math.min(1, 560 / Math.max(canvas.width, canvas.height)), r = $('ref-pic');
+  r.width = Math.round(canvas.width * s); r.height = Math.round(canvas.height * s);
+  const q = r.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(canvas, 0, 0, r.width, r.height);
+}
+function setTable(grid) {
+  drag = null; anim = null; flashes = []; picked = null; clearWin();
+  edgesOnly = false; $('btn-edge').setAttribute('aria-pressed', 'false');
+  cut = cutPieces(grid.cols, grid.rows, BW, BH, seed); owner = []; loose = []; nextId = 1;
+  locked = makeGroup([]); locked.id = 0;
+  elapsed = 0; runningSince = 0; started = false; startLinked = 0;
+}
+function openTable() { L = measure(); fitCanvas(); paintTable(); buildSprites(); }
+function newGame({ firstLook = false, show = false } = {}) {
+  seed = newSeed();
+  const grid = chooseGrid(BW / BH, want); setTable(grid); openTable();
+  let free = cut.pieces.slice();
+  if (firstLook) { // a small finished corner of the sample, so the game explains itself
+    const c0 = Math.floor(grid.cols * .5), here = p => p.r < 2 && p.c >= c0 && p.c < c0 + 2;
+    locked.pieces = free.filter(here); free = free.filter(p => !here(p)); shapeGroup(locked);
+    startLinked = locked.pieces.length;
+  }
+  loose = shuffle(free.map(p => makeGroup([p])), rng(seed + 1));
+  placeSingles(loose, rng(seed + 2)); commitBase();
+  showProgress(); showClock();
+  if (show) glide(loose.map(g => [g, 0, 0]), 620, 260, 520); else refresh();
+}
+const restart = () => { hideNotice(); newGame({ show: true }); save(); };
+
+/* -------------------------- Photo input --------------------------- */
+const MAX_SIDE = 2000;
+async function decode(blob) {
+  try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch {}
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    if (!img.naturalWidth) throw new Error('no size');
+    return img;
+  } finally { setTimeout(() => URL.revokeObjectURL(url), 2000); }
+}
+function preparePhoto(src) { // crop extreme panoramas, shrink, put transparency on white
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
+  if (!(w >= 40 && h >= 40)) { const e = new Error('tiny'); e.tiny = true; throw e; }
+  const cw = Math.min(w, h * 2), ch = Math.min(h, w * 2), s = Math.min(1, MAX_SIDE / Math.max(cw, ch)), c = mk(cw * s, ch * s), q = c.getContext('2d');
+  q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height); q.imageSmoothingQuality = 'high';
+  q.drawImage(src, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, c.width, c.height);
+  if (src.close) src.close();
+  return c;
+}
+let loadTurn = 0;
+async function usePhoto(file) {
+  if (!file) return;
+  if (!canPlay()) { notify('Lu lagi nonton, jadi ga bisa ganti foto room ini.'); return; }
+  const turn = ++loadTurn, name = (file.name || '').toLowerCase(), heic = /\.(heic|heif)$/.test(name) || /hei[cf]/.test(file.type);
+  if (file.type && !file.type.startsWith('image/')) { notify('Itu bukan file foto. Coba pilih gambar JPG atau PNG. Puzzle yang sekarang tetap aman.', true); return; }
+  notify('Bentar, fotonya lagi dipotong...', true); $('pick').setAttribute('aria-busy', 'true');
+  let pic;
+  try { pic = preparePhoto(await decode(file)); }
+  catch (err) {
+    if (turn !== loadTurn) return;
+    notify(err && err.tiny ? 'Fotonya kekecilan buat dipotong. Coba foto yang sisinya minimal 40 piksel.'
+      : heic ? 'Browser ini belum bisa buka foto HEIC. Simpan dulu jadi JPG atau PNG, terus pilih lagi. Puzzle yang sekarang tetap aman.'
+      : 'File ini ga kebaca sebagai foto. Coba pakai JPG atau PNG. Puzzle yang sekarang tetap aman.', true);
+    return;
+  } finally { if (turn === loadTurn) $('pick').removeAttribute('aria-busy'); }
+  if (turn !== loadTurn) return;
+  hideNotice(); closeConfirm();
+  if (room) { askRoomPhoto(pic); return; }
+  setPhoto(pic, false, 'p' + Date.now() + '-' + newSeed()); newGame({ show: true });
+  say(`Foto siap dimainin, ${total()} keping.`);
+  await storePhoto(); save();
+}
+$('pick').addEventListener('click', () => $('file').click());
+$('change').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; usePhoto(f); });
+
+let dragDepth = 0;
+const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files');
+const endDropState = () => { dragDepth = 0; $('dropzone').hidden = true; };
+addEventListener('dragenter', e => { if (hasFiles(e)) { e.preventDefault(); dragDepth++; $('dropzone').hidden = false; } });
+addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+addEventListener('dragleave', e => { if (hasFiles(e) && --dragDepth <= 0) endDropState(); });
+addEventListener('drop', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); endDropState();
+  const files = Array.from(e.dataTransfer.files); usePhoto(files.find(f => f.type.startsWith('image/')) || files[0]);
+});
+addEventListener('paste', e => {
+  const item = Array.from((e.clipboardData && e.clipboardData.items) || []).find(i => i.kind === 'file');
+  if (item) { e.preventDefault(); usePhoto(item.getAsFile()); }
+});
+
+/* --------------------------- Persistence -------------------------- */
+let dbReady = null;
+function openDb() {
+  return dbReady || (dbReady = new Promise((ok, no) => {
+    const rq = indexedDB.open('puzzle-foto-sendiri', 1); // throws in some sandboxes, which rejects
+    rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+    rq.onsuccess = () => ok(rq.result); rq.onerror = rq.onblocked = () => no(rq.error);
+  }));
+}
+async function dbPut(key, value) {
+  const db = await openDb();
+  await new Promise((ok, no) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(value, key); tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error); });
+}
+async function dbGet(key) {
+  const db = await openDb();
+  return new Promise((ok, no) => { const rq = db.transaction('kv').objectStore('kv').get(key); rq.onsuccess = () => ok(rq.result); rq.onerror = () => no(rq.error); });
+}
+async function storePhoto() {
+  try {
+    const id = photoId, blob = await new Promise(ok => photo.toBlob(ok, 'image/jpeg', .92));
+    if (blob && id === photoId) await dbPut('photo', { id, blob });
+  } catch {} // no storage: the game still works, it just forgets
+}
+let saveTimer = 0, savePending = false;
+function save() { if (room) return; savePending = true; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 220); }
+function saveNow() {
+  clearTimeout(saveTimer);
+  if (room || !cut || !base || !(savePending || played() > 0)) return;
+  savePending = false;
+  dbPut('game', gameRecord()).catch(() => {});
+}
+function gameRecord() {
+  return {
+    v: 1, photoId, isSample, seed, want, cols: cut.cols, rows: cut.rows, elapsed: played(), won: !!win, startLinked,
+    base: { W: base.W, H: base.H, bx: base.bx, by: base.by, bw: base.bw, bh: base.bh, scale: base.scale, tall: base.tall },
+    locked: locked.pieces.map(p => p.i), loose: loose.map(g => ({ p: g.pieces.map(p => p.i), x: g.hx, y: g.hy }))
+  };
+}
+async function restore(tooLate) {
+  const s = await dbGet('game');
+  if (!s || s.v !== 1 || !COUNTS.includes(s.want) || !(s.cols > 1 && s.rows > 1 && s.cols * s.rows < 400)) return false;
+  const all = [...s.locked, ...s.loose.flatMap(g => g.p)], n = s.cols * s.rows;
+  if (all.length !== n || new Set(all).size !== n || all.some(i => !(i >= 0 && i < n))) return false;
+  if (s.loose.some(g => !g.p.length || !Number.isFinite(g.x) || !Number.isFinite(g.y))) return false;
+  if (!['W', 'H', 'bx', 'by', 'bw', 'bh', 'scale'].every(k => s.base[k] > 0)) return false;
+  let pic = null;
+  if (!s.isSample) {
+    const rec = await dbGet('photo');
+    if (!rec || rec.id !== s.photoId) return false;
+    pic = preparePhoto(await decode(rec.blob));
+  }
+  if (tooLate()) return false;
+  openRecord(s, pic || paintSample());
+  return true;
+}
+function openRecord(s, pic) {
+  setPhoto(pic, !!s.isSample, s.photoId); want = s.want; $('count').value = String(want); seed = s.seed >>> 0;
+  setTable(s); L = measure();
+  locked.pieces = s.locked.map(i => cut.pieces[i]); shapeGroup(locked);
+  loose = s.loose.map(g => { const o = makeGroup(g.p.map(i => cut.pieces[i]), g.x, g.y); o.hx = g.x; o.hy = g.y; return o; });
+  startLinked = s.startLinked | 0; elapsed = Math.max(0, +s.elapsed || 0);
+  openTable(); base = s.base; relayout(); showProgress(); showClock();
+  if (locked.pieces.length === total()) startWin(false); else refresh();
+}
+
+/* ---------------------------- Controls ---------------------------- */
+const toggle = (btn, fn) => btn.addEventListener('click', () => { const on = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', String(on)); fn(on); });
+toggle($('btn-ref'), on => { $('ref').hidden = !on; });
+toggle($('btn-edge'), on => { edgesOnly = on; if (picked && isDim(picked)) picked = null; refresh(); });
+$('btn-tidy').addEventListener('click', tidy);
+$('btn-shuffle').addEventListener('click', e => {
+  if (room) { askRoomShuffle(e.currentTarget); return; }
+  if (hasProgress()) confirmFirst(`Yakin mau acak ulang? ${linkedCount()} keping yang udah nyambung bakal kepisah lagi.`, 'Acak ulang', restart, null, e.currentTarget);
+  else restart();
+});
+$('again').addEventListener('click', e => { if (room) { askRoomShuffle(e.currentTarget); return; } restart(); cv.focus({ preventScroll: true }); });
+$('count').addEventListener('change', e => {
+  const sel = e.currentTarget, next = +sel.value, go = () => { want = next; sel.value = String(next); restart(); };
+  if (room) { askRoomCount(next, sel); return; }
+  if (hasProgress()) confirmFirst(`Ganti ke ${next} keping? Puzzle bakal mulai dari awal lagi.`, 'Ganti', go, () => { sel.value = String(want); }, sel);
+  else go();
+});
+
+function themeChanged() { readColors(); if (cut) { paintTable(); refresh(); } }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged);
+new MutationObserver(themeChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+new ResizeObserver(resize).observe(stage);
+addEventListener('resize', resize);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cut) refresh(); });
+
+window.__puzzle = Object.freeze({
+  state() {
+    if (!cut) return null;
+    const r = cv.getBoundingClientRect(), sx = v => r.left + L.bx + v * L.scale, sy = v => r.top + L.by + v * L.scale;
+    return {
+      room: room && roomDebug(),
+      total: total(), cols: cut.cols, rows: cut.rows, placed: locked.pieces.length, linked: linkedCount(), won: !!win, animating: !!anim, sample: isSample, elapsed: played(),
+      board: { x: sx(0), y: sy(0), w: L.bw, h: L.bh }, picture: { w: photo.width, h: photo.height },
+      pieces: cut.pieces.map(p => { const g = owner[p.i]; return { i: p.i, col: p.c, row: p.r, group: g.id, locked: g === locked, x: sx(p.cx + g.ox), y: sy(p.cy + g.oy), tx: sx(p.cx), ty: sy(p.cy) }; })
+    };
+  }
+});
+
+/* ------------------------------------------------------------------ *
+ * Main bareng. net.js keeps the room in step with the database; this
+ * part shows it. While a room is open "room" is set and nothing is
+ * written to the solo save, which comes back when the room is left.
+ * ------------------------------------------------------------------ */
+const Net = window.PuzzleNet || null;
+const TABLES = { wide: [1280, 720], tall: [480, 760] }; // same for everyone, whatever their screen
+const HOLD_MS = 3000;                                   // a hand we no longer hear from lets go
+const cents = v => Math.round(v * 100) / 100;
+const idsOf = g => g.pieces.map(p => p.i);
+const canPlay = () => !room || room.net.me.role === 'player';
+const busyElsewhere = g => !!g.hold || !!(room && room.keep && room.keep.has(g.pieces[0].i));
+
+/* ------------------- Shared table, zoom and pan ------------------- */
+function tableFor(p) {
+  const [W, H] = TABLES[p.shape], t = soloLayout(W, H, 1, p.bh);
+  t.tile = clamp(Math.min(W, H) * .3, 130, 210);
+  const cols = Math.ceil(W / t.tile) + 1, rows = Math.ceil(H / t.tile) + 1;
+  t.marks = cutPieces(cols, rows, cols * t.tile, rows * t.tile, 4).pieces.filter(q => (q.c + q.r) % 2).map(q => q.path);
+  return t;
+}
+// The whole table, fitted and centred, then zoomed around view.x, view.y (a point on the table)
+function roomLayout(W, H, dpr) {
+  const v = room.view, k = Math.min(W / vt.W, H / vt.H) * v.z, snap = n => Math.round(n * dpr) / dpr;
+  v.x = vt.W * k <= W ? vt.W / 2 : clamp(v.x, W / 2 / k, vt.W - W / 2 / k);
+  v.y = vt.H * k <= H ? vt.H / 2 : clamp(v.y, H / 2 / k, vt.H - H / 2 / k);
+  const tx = W / 2 - v.x * k, ty = H / 2 - v.y * k;
+  return { W, H, dpr, k, tx, ty, tall: vt.tall, cap: vt.cap * k, rim: Math.max(3, vt.rim * k), bx: snap(tx + vt.bx * k), by: snap(ty + vt.by * k), bw: vt.bw * k, bh: vt.bh * k, scale: vt.scale * k };
+}
+function viewChanged() {
+  L = measure();
+  if (drag && !drag.kb && drag.moved) dragTo(...localPoint({ clientX: drag.cx, clientY: drag.cy })); // the piece stays under the finger
+  $('fit').hidden = room.view.z < 1.01;
+  clearTimeout(resize.timer); resize.timer = setTimeout(() => { if (cut) { buildSprites(); refresh(); } }, 140);
+  refresh();
+}
+// Zoom so that table point (ux, uy) ends up at screen point (x, y)
+function zoomTo(z, ux, uy, x, y) {
+  const v = room.view; v.z = clamp(z, 1, 4);
+  const k = Math.min(L.W / vt.W, L.H / vt.H) * v.z;
+  v.x = ux - (x - L.W / 2) / k; v.y = uy - (y - L.H / 2) / k;
+  viewChanged();
+}
+const onTable = (x, y) => [(x - L.tx) / L.k, (y - L.ty) / L.k];
+const zoomBy = (f, x = L.W / 2, y = L.H / 2) => zoomTo(room.view.z * f, ...onTable(x, y), x, y);
+$('fit').addEventListener('click', () => { if (room) { zoomTo(1, vt.W / 2, vt.H / 2, L.W / 2, L.H / 2); cv.focus({ preventScroll: true }); } });
+cv.addEventListener('wheel', e => {
+  if (!room || win) return;
+  e.preventDefault(); zoomBy(Math.exp(-e.deltaY * (e.deltaMode ? .05 : e.ctrlKey ? .01 : .0016)), ...localPoint(e));
+}, { passive: false });
+
+const fingers = new Map();
+let pan = null, pinch = null;
+function roomDown(e) { // true when the press is dealt with here
+  if (win || e.button > 0) return true;
+  const at = localPoint(e);
+  fingers.set(e.pointerId, at);
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+  if (fingers.size === 2) {
+    if (drag && drag.moved && !drag.kb && Math.hypot(drag.g.ox - drag.ox, drag.g.oy - drag.oy) * L.scale > 14) return true; // carrying a piece: ignore the second finger
+    if (drag) dropBack();
+    const [a, b] = [...fingers.values()], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+    pan = null; pinch = { d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), z: room.view.z, on: onTable(x, y) };
+    return true;
+  }
+  if (fingers.size > 2) return true;
+  if (drag) { if (!drag.kb) return true; endDrag(false); if (win) return true; }
+  if (canPlay()) return false;
+  pan = { id: e.pointerId, x: at[0], y: at[1] };
+  return true;
+}
+function roomMove(e) {
+  if (!fingers.has(e.pointerId)) return !canPlay();
+  const [x, y] = localPoint(e);
+  fingers.set(e.pointerId, [x, y]);
+  if (pinch) {
+    const [a, b] = [...fingers.values()];
+    zoomTo(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, ...pinch.on, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    return true;
+  }
+  if (!pan || pan.id !== e.pointerId) return false;
+  if (room.view.z > 1) { room.view.x -= (x - pan.x) / L.k; room.view.y -= (y - pan.y) / L.k; viewChanged(); }
+  pan.x = x; pan.y = y;
+  return true;
+}
+function roomUp(e) {
+  fingers.delete(e.pointerId);
+  if (pan && pan.id === e.pointerId) pan = null;
+  if (pinch && fingers.size < 2) {
+    pinch = null;
+    const [rest] = fingers; if (rest) pan = { id: rest[0], x: rest[1][0], y: rest[1][1] }; // one finger left: keep panning
+  }
+}
+// Holding a piece near the rim of a zoomed view slides the table along
+function slideView(dt) {
+  if (!drag || drag.kb || !drag.moved || room.view.z <= 1) return false;
+  const [x, y] = localPoint({ clientX: drag.cx, clientY: drag.cy }), M = 34, v = room.view, x0 = v.x, y0 = v.y;
+  const push = (p, size) => p < M ? (p - M) / M : p > size - M ? (p - size + M) / M : 0;
+  const px = push(x, L.W), py = push(y, L.H);
+  if (!px && !py) return false;
+  if (!dt) return true;
+  v.x += px * dt * 420 / L.k; v.y += py * dt * 420 / L.k;
+  L = measure();
+  if (Math.abs(v.x - x0) + Math.abs(v.y - y0) < .01) return false;
+  dragTo(x, y); layerDirty = true; tellMove();
+  return true;
+}
+
+/* --------------------------- Drawing ------------------------------ */
+function drawRoomWords(q, x, y, w, h) {
+  q.font = '700 14px "Nunito Sans","Segoe UI",sans-serif'; q.fillStyle = colors.ink;
+  const wide = q.measureText(ROOM_PRIVACY).width, below = L.H - L.ty - vt.H * L.k; // empty strip under the table
+  if (L.cap >= 21 && wide < w + 60) { const c = x + w / 2; if (c - wide / 2 > 4 && c + wide / 2 < L.W - 4) q.fillText(ROOM_PRIVACY, x + w / 2, y + h + L.rim + 7 + L.cap * .37); }
+  else if (room.view.z < 1.01 && below > (wide < L.W - 16 ? 26 : 46)) {
+    const at = ROOM_PRIVACY.indexOf(' yang'), lines = wide < L.W - 16 ? [ROOM_PRIVACY] : [ROOM_PRIVACY.slice(0, at), ROOM_PRIVACY.slice(at + 1)];
+    lines.forEach((t, i) => q.fillText(t, L.W / 2, L.H - below + 18 + i * 18));
+  }
+}
+function offScreen(g, now) { // zoomed in, most of the table is out of view
+  const [ox, oy] = groupPos(g, now), m = cut.reach + 16 / L.scale, at = (b, o, u) => b + (o + u) * L.scale;
+  return at(L.bx, ox, g.box.x1 + m) < 0 || at(L.bx, ox, g.box.x0 - m) > L.W || at(L.by, oy, g.box.y1 + m) < 0 || at(L.by, oy, g.box.y0 - m) > L.H;
+}
+function drawTag(q, g) {
+  const h = g.hold, b = { x0: L.bx + (g.box.x0 + h.sx) * L.scale, x1: L.bx + (g.box.x1 + h.sx) * L.scale, y0: L.by + (g.box.y0 + h.sy) * L.scale, y1: L.by + (g.box.y1 + h.sy) * L.scale };
+  q.save(); q.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+  q.font = '800 13px "Nunito Sans","Segoe UI",sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle';
+  const w = q.measureText(h.name).width + 18, lift = cut.size * L.scale * .2 + 8;
+  const x = clamp((b.x0 + b.x1) / 2, w / 2 + 4, L.W - w / 2 - 4), y = b.y0 - lift - 14 > 4 ? b.y0 - lift - 14 : Math.min(L.H - 28, b.y1 + lift);
+  roundBox(q, x - w / 2, y, w, 24, 12); q.fillStyle = colors['seat' + h.seat]; q.fill();
+  q.fillStyle = colors['ink' + h.seat]; q.fillText(h.name, x, y + 12.5);
+  q.restore();
+}
+// Other hands glide towards their last known spot; true while something still moves
+function stepRoom(now) {
+  const dt = Math.min(.05, (now - (room.tick || now)) / 1000), ease1 = calm() ? 1 : 1 - Math.exp(-dt / .05);
+  let moving = slideView(dt);
+  for (const h of room.holds.values()) {
+    const dx = h.x - h.sx, dy = h.y - h.sy;
+    if (Math.hypot(dx, dy) * L.scale < .3) { h.sx = h.x; h.sy = h.y; } else { h.sx += dx * ease1; h.sy += dy * ease1; moving = true; }
+  }
+  room.tick = moving ? now : 0;
+  return moving;
+}
+
+/* ------------------ Hands: mine to them, theirs to me ------------------
+ * Only pictures move here. If both grab the same piece, the lower seat keeps it. */
+function tell(kind) {
+  const d = drag; if (!d) return;
+  room.toldAt = performance.now(); room.told = d.g.ox + d.g.oy;
+  room.net.hold(kind, idsOf(d.g), cents(d.g.ox), cents(d.g.oy));
+}
+function tellMove() { if (performance.now() - room.toldAt >= room.net.gap) tell('mv'); }
+setInterval(() => {
+  if (!room) return;
+  const now = performance.now();
+  if (drag && (now - room.toldAt > 1000 || (room.told !== drag.g.ox + drag.g.oy && now - room.toldAt >= room.net.gap))) tell('mv');
+  for (const h of room.holds.values()) if (now - h.t > HOLD_MS) letGo(h);
+}, 120);
+
+const sameGroup = (g, ids) => g && g !== locked && g.pieces.length === ids.length && ids.every(i => owner[i] === g);
+function linkHolds() {
+  for (const g of loose) g.hold = null;
+  for (const h of [...room.holds.values()].sort((a, b) => a.seat - b.seat)) {
+    const g = owner[h.p[0]];
+    if (!sameGroup(g, h.p) || g.hold || (drag && drag.g === g) || (room.keep && h.p.some(i => room.keep.has(i)))) continue;
+    if (!h.home) { h.home = [g.ox, g.oy]; h.sx = g.ox; h.sy = g.oy; }
+    g.hold = h; if (picked === g) picked = null;
+  }
+}
+function letGo(h) {
+  const g = loose.find(o => o.hold === h);
+  room.holds.delete(h.id);
+  if (!g) return;
+  finishAnim(); g.hold = null;
+  glide([[g, h.sx, h.sy]], 200, 0);
+}
+function otherMoved(m) {
+  if (!room || win) return;
+  const n = total();
+  if (!['grab', 'mv', 'drop', 'no'].includes(m.k)) return;
+  let h = room.holds.get(m.id);
+  if (m.k === 'no') { if (h) letGo(h); return; }
+  if (!Array.isArray(m.p) || !m.p.length || m.p.length > n || !m.p.every(i => Number.isInteger(i) && i >= 0 && i < n) || new Set(m.p).size !== m.p.length) return;
+  if (!Number.isFinite(m.x) || !Number.isFinite(m.y) || Math.abs(m.x) > 20000 || Math.abs(m.y) > 20000) return;
+  if (drag && m.p.some(i => owner[i] === drag.g)) {
+    if (m.seat > room.net.me.seat) return;
+    dropBack(); notify(`${m.name} duluan megang keping itu.`);
+  }
+  const key = m.p.join();
+  if (h && h.key !== key) { letGo(h); h = null; }
+  const fresh = !h;
+  if (fresh) room.holds.set(m.id, h = { id: m.id, key, p: m.p, home: null, sx: m.x, sy: m.y });
+  Object.assign(h, { seat: m.seat, name: m.name, x: m.x, y: m.y, t: performance.now(), dropped: m.k === 'drop' });
+  if (fresh) { finishAnim(); linkHolds(); refresh(); } else invalidate();
+}
+// Put my piece back where the database says it is, without a move
+function dropBack() {
+  const d = drag, from = [[d.g, d.g.ox, d.g.oy]];
+  tell('no'); drag = null; clearTimeout(room.kbTimer); cv.style.cursor = '';
+  try { cv.releasePointerCapture(d.id); } catch {}
+  [d.g.ox, d.g.oy] = d.home;
+  finishAnim(); linkHolds(); glide(from, 220, 0);
+}
+function dropInRoom(d, snap) {
+  const g = d.g;
+  drag = d;
+  if (!d.moved) { tell('no'); drag = null; const i = loose.indexOf(g); if (i >= 0) { loose.splice(i, 1); loose.splice(d.at, 0, g); } refresh(); return; }
+  clearTimeout(room.kbTimer);
+  clampGroup(g); g.ox = cents(g.ox); g.oy = cents(g.oy);
+  tell('drop'); drag = null;
+  afterDrop(g, { k: snap ? 'drop' : 'put', p: idsOf(g), x: g.ox, y: g.oy });
+}
+
+function roomKey(e) { // true when handled here
+  const key = e.key.toLowerCase(), move = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[key];
+  if (key === '+' || key === '=') { zoomBy(1.25); return true; }
+  if (key === '-') { zoomBy(.8); return true; }
+  if (key === '0') { zoomTo(1, vt.W / 2, vt.H / 2, L.W / 2, L.H / 2); return true; }
+  if (!canPlay()) return false;
+  if (move && picked) { // a run of arrow presses is one move, saved after a short rest
+    const step = (e.shiftKey ? 48 : 8) / L.scale;
+    finishAnim();
+    if (!drag) { drag = { g: picked, kb: true, moved: true, ox: picked.ox, oy: picked.oy, home: [picked.ox, picked.oy], at: 0 }; tell('grab'); }
+    drag.g.ox += move[0] * step; drag.g.oy += move[1] * step; clampGroup(drag.g); tellMove(); refresh();
+    clearTimeout(room.kbTimer); room.kbTimer = setTimeout(() => { if (drag && drag.kb) endDrag(false); }, 700);
+    return true;
+  }
+  if (key === 'enter' && picked) {
+    const before = linkedCount(), g = picked;
+    if (drag) endDrag(true); else afterDrop(g, { k: 'drop', p: idsOf(g), x: cents(g.ox), y: cents(g.oy) });
+    if (!win && linkedCount() === before) say('Belum pas di situ.');
+    return true;
+  }
+  if (drag && drag.kb) endDrag(false);
+  return false;
+}
+
+/* --------------------- State in, moves out ------------------------ */
+// Exactly what goes to the database. The finished picture counts as placed even if it was built beside the board.
+function pack() {
+  for (const g of loose) { g.ox = cents(g.ox); g.oy = cents(g.oy); }
+  if (loose.length === 1 && loose[0].pieces.length === total()) return { locked: idsOf(loose[0]), loose: [] };
+  return { locked: idsOf(locked), loose: loose.map(g => ({ p: idsOf(g), x: g.ox, y: g.oy })) };
+}
+function sendOp(op) { op.snap = pack(); room.net.push(op); }
+function replay(op) { // false when the move makes no sense any more
+  if (op.k === 'tidy') { arrange(); return true; }
+  const g = owner[op.p[0]];
+  if (!sameGroup(g, op.p)) return false;
+  raise(g); g.ox = op.x; g.oy = op.y; clampGroup(g);
+  if (op.k === 'drop') settle(g);
+  return true;
+}
+const whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+const goodPuzzle = p => !!p && whole(p.seed, 0, 4294967295) && COUNTS.includes(p.want) && whole(p.cols, 2, 32) && whole(p.rows, 2, 32) && p.cols * p.rows <= 200 && p.bh >= 480 && p.bh <= 2050 && !!TABLES[p.shape];
+function goodState(s, n) {
+  if (!s || !Array.isArray(s.locked) || !Array.isArray(s.loose) || !s.loose.every(g => g && Array.isArray(g.p) && g.p.length && Number.isFinite(g.x) && Number.isFinite(g.y))) return false;
+  const all = [...s.locked, ...s.loose.flatMap(g => g.p)];
+  return all.length === n && new Set(all).size === n && all.every(i => whole(i, 0, n - 1));
+}
+
+function loadRoom(rm, data, ops, pic) {
+  const p = data.puzzle, s = data.state;
+  if (!goodPuzzle(p) || !goodState(s, p.cols * p.rows)) return false;
+  finishAnim();
+  if (room !== rm) enterRoom(rm);
+  const fresh = data.game !== rm.game, was = [], hand = drag, now = performance.now();
+  if (fresh) {
+    if (drag) { try { cv.releasePointerCapture(drag.id); } catch {} }
+    if (pic) setPhoto(pic, isSample, photoId); // photoId stays the solo one, that save must not be touched
+    seed = p.seed; want = p.want; $('count').value = String(want); BH = p.bh; vt = tableFor(p);
+    rm.view = { z: 1, x: 0, y: 0 }; rm.holds.clear(); pan = pinch = null;
+    setTable(p); openTable(); $('fit').hidden = true;
+  } else for (const q of cut.pieces) { const g = owner[q.i]; was[q.i] = { at: groupPos(g, now), fixed: g === locked, n: g.pieces.length }; }
+  const mine = !fresh && hand ? idsOf(hand.g) : null, pick = !fresh && picked ? picked.pieces[0].i : -1;
+  drag = null; picked = null; rm.game = data.game; rm.keep = mine && new Set(mine);
+
+  owner = []; locked = makeGroup(s.locked.map(i => cut.pieces[i])); locked.id = 0;
+  loose = s.loose.map(g => makeGroup(g.p.map(i => cut.pieces[i]), g.x, g.y));
+  // A finished drop has arrived once the pieces are no longer where they were picked up
+  for (const h of rm.holds.values()) if (h.dropped && h.home) { const g = owner[h.p[0]]; if (!sameGroup(g, h.p) || Math.hypot(g.ox - h.home[0], g.oy - h.home[1]) > .011) rm.holds.delete(h.id); }
+  linkHolds();
+  quiet = true;
+  for (const op of ops) op.snap = replay(op) ? pack() : null;
+  quiet = false; rm.keep = null;
+
+  if (mine) { // keep carrying my piece if it is still the same set
+    const g = owner[mine[0]];
+    if (sameGroup(g, mine)) { hand.home = [g.ox, g.oy]; hand.g = g; [g.ox, g.oy] = was[mine[0]].at; raise(g); drag = hand; if (hand.kb) picked = g; }
+    else { try { cv.releasePointerCapture(hand.id); } catch {} cv.style.cursor = ''; clearTimeout(rm.kbTimer); rm.net.hold('no', mine, 0, 0); }
+  }
+  if (!drag && pick >= 0 && owner[pick] !== locked && !owner[pick].hold) picked = owner[pick];
+  commitBase(); showProgress(); showClock();
+
+  const full = locked.pieces.length === total();
+  if (win && !full) clearWin();
+  if (full) { if (!win) { if (drag) { drag = null; cv.style.cursor = ''; } startWin(!fresh); } }
+  else if (fresh) { if (!rm.net.clock.on && !rm.net.clock.ms) glide(loose.map(g => [g, 0, 0]), 620, 260, 520); else refresh(); }
+  else {
+    const from = [], glow = new Path2D(); let lit = false;
+    for (const q of locked.pieces) if (!was[q.i].fixed) { glow.addPath(q.path); lit = true; }
+    if (lit) flash(glow, locked);
+    for (const g of loose) {
+      if (g.hold || (drag && drag.g === g)) continue;
+      let best = null; // the part that moved least leads, so joined pieces do not jump
+      for (const q of g.pieces) { const [x, y] = was[q.i].at, d = Math.hypot(x - g.ox, y - g.oy); if (!best || d < best.d) best = { d, x, y }; }
+      if (best.d * L.scale > .6) from.push([g, best.x, best.y]);
+      const news = g.pieces.filter(q => was[q.i].n < g.pieces.length);
+      if (news.length) { const part = new Path2D(); (news.length < g.pieces.length ? news : news.slice(0, 1)).forEach(q => part.addPath(q.path)); flash(part, g); }
+    }
+    if (from.length) glide(from, 190, 0); else refresh();
+  }
+  showRoom();
+  return true;
+}
+
+/* A fresh, shuffled puzzle for a room, worked out without touching the one on the table */
+function dealRoom(count, units, shape) {
+  const grid = chooseGrid(BW / units, count), p = { seed: newSeed(), want: count, cols: grid.cols, rows: grid.rows, bh: cents(units), shape };
+  const keepCut = cut, keepTable = vt;
+  try {
+    vt = tableFor(p); cut = cutPieces(p.cols, p.rows, BW, p.bh, p.seed);
+    const list = shuffle(cut.pieces.map(q => ({ pieces: [q], ox: 0, oy: 0 })), rng(p.seed + 1));
+    placeSingles(list, rng(p.seed + 2));
+    return { puzzle: p, state: { locked: [], loose: list.map(g => ({ p: idsOf(g), x: cents(g.ox), y: cents(g.oy) })) } };
+  } finally { cut = keepCut; vt = keepTable; }
+}
+// Redrawn and re-encoded, which also drops the location and camera data phones put in photos
+async function packPhoto(src) {
+  const s = Math.min(1, 1600 / Math.max(src.width, src.height)), pic = mk(src.width * s, src.height * s), q = pic.getContext('2d');
+  q.imageSmoothingQuality = 'high'; q.drawImage(src, 0, 0, pic.width, pic.height);
+  for (const quality of [.88, .78, .65, .5, .35]) {
+    const blob = await new Promise(ok => pic.toBlob(ok, 'image/jpeg', quality));
+    if (blob && blob.type === 'image/jpeg' && blob.size < 1.95e6) return { blob, pic, units: BW * pic.height / pic.width };
+  }
+  throw Object.assign(new Error('photo'), { code: 'upload' });
+}
+async function openRoomPhoto(blob) {
+  const img = await decode(blob), w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!(w >= 20 && h >= 20 && w <= 4096 && h <= 4096)) throw new Error('size');
+  const c = mk(w, h); c.getContext('2d').drawImage(img, 0, 0); if (img.close) img.close();
+  return c;
+}
+
+/* ---------------------- Coming in, going out ---------------------- */
+let joinTurn = 0, card = null;
+function enterRoom(rm) {
+  if (drag) endDrag(false);
+  finishAnim(); saveNow();
+  rm.solo = cut && base ? { rec: gameRecord(), pic: photo } : null;
+  hideNotice(); closeConfirm(false);
+  room = rm;
+}
+function exitRoom() {
+  const rm = room; if (!rm) return;
+  clearTimeout(rm.kbTimer); clearTimeout(resize.timer); closeConfirm(false);
+  drag = null; anim = null; pan = pinch = null; fingers.clear(); room = null; vt = null;
+  Net.claim(null); Net.tab.clear(); setHash(null);
+  $('fit').hidden = true; cv.style.cursor = '';
+  if (rm.solo) openRecord(rm.solo.rec, rm.solo.pic);
+  else { want = 24; $('count').value = '24'; setPhoto(paintSample(), true, null); newGame({ firstLook: true }); }
+  showRoom();
+}
+const setHash = code => { try { history.replaceState(null, '', location.href.split('#')[0] + (code ? '#room=' + code : '')); } catch {} };
+const roomLink = () => location.href.split('#')[0] + '#room=' + room.net.code;
+
+// begin(hooks) resolves to { room, first } from net.js. Any failure ends in a card with a way out.
+async function connect(begin, name, words, again) {
+  const turn = ++joinTurn, rm = { net: null, view: { z: 1, x: 0, y: 0 }, holds: new Map(), game: 0, toldAt: 0, name };
+  const current = () => turn === joinTurn;
+  showCard('busy', words);
+  const hooks = {
+    picture: openRoomPhoto,
+    load: (data, ops, pic) => current() && loadRoom(rm, data, ops, pic),
+    move: m => { if (room === rm) otherMoved(m); },
+    people: was => { if (room === rm) peopleChanged(was); },
+    saved: () => { if (room === rm && win) $('win-text').textContent = winWords(); },
+    lost: () => { if (room === rm) notify('Geseran terakhir lu ga kesimpen. Coba geser lagi.'); },
+    status: s => { if (room === rm) { rm.status = s; showRoom(); } },
+    gone: why => { if (room === rm) { joinTurn++; exitRoom(); showCard('problem', { code: why, left: true }); } }
+  };
+  try {
+    const got = await begin(hooks);
+    rm.net = got.room;
+    if (!current()) { got.room.leave(); return; }
+    await booted;
+    await got.room.start(got.first);
+    if (!current()) { got.room.leave(); return; }
+    Net.claim(got.room.secret); keepTab(); setHash(got.room.code);
+    if (room !== rm) return; // it ended while opening
+    showRoom();
+    if (again === 'create') showCard('in'); else { hideCard(); cv.focus({ preventScroll: true }); }
+    say(canPlay() ? 'Lu udah masuk room.' : 'Lu masuk sebagai penonton.');
+  } catch (e) {
+    if (rm.net) rm.net.leave(); // also frees the seat we may already have
+    if (room === rm) exitRoom();
+    if (!current()) return;
+    if (!e.code) console.error(e);
+    showCard('problem', { code: e.code || 'setup', again });
+  }
+}
+function keepTab() { const n = room && room.net; if (n) Net.tab.save({ code: n.code, secret: n.secret, role: n.me.role, name: room.name }); }
+function createRoom(name) {
+  const src = photo, count = want, shape = stage.clientWidth / Math.max(1, stage.clientHeight) < 1.12 ? 'tall' : 'wide';
+  return connect(async hooks => {
+    const pack = await packPhoto(src), deal = dealRoom(count, pack.units, shape);
+    return Net.create({ name, photo: pack, puzzle: deal.puzzle, state: deal.state, hooks });
+  }, name, 'Bentar, fotonya lagi dikirim...', 'create');
+}
+const joinRoom = (code, name, saved) => connect(hooks => Net.join({ code, name, secret: saved && saved.secret, seat: !saved || saved.role === 'player', hooks }), name, 'Lagi nyambung ke room...', () => joinRoom(code, name, saved));
+async function leaveRoom() {
+  const rm = room; if (!rm) return;
+  joinTurn++; hideCard(); exitRoom();
+  await rm.net.leave();
+}
+async function followLink() {
+  const m = /^#room=(.+)$/.exec(location.hash);
+  if (!Net) return;
+  if (Net.checkConfig() === 'secret') { showCard('problem', { code: 'secret' }); return; }
+  if (!m) return;
+  const code = Net.normalCode(m[1]);
+  if (room && room.net.code === code) return;
+  if (room) { const old = room; joinTurn++; exitRoom(); old.net.leave(); if (code) setHash(code); }
+  if (!code) { showCard('problem', { code: 'gone' }); return; }
+  const state = Net.checkConfig();
+  if (state !== 'ok') { showCard('problem', { code: state }); return; }
+  let saved = Net.tab.load(code);
+  if (saved && await Net.isTaken(saved.secret)) { Net.tab.clear(); saved = null; } // this tab is a copy, so it is somebody else
+  if (saved) joinRoom(code, String(saved.name || '').slice(0, 20), saved); else showCard('join', code);
+}
+addEventListener('hashchange', followLink);
+
+/* ----------------- Starting over, for both players ----------------- */
+async function roomGame(count, pic) {
+  if (!room || !canPlay()) return;
+  const rm = room;
+  notify(pic ? 'Bentar, fotonya lagi dikirim...' : 'Bentar, kepingnya lagi diacak...', true);
+  try {
+    const pack = pic && await packPhoto(pic), deal = dealRoom(count, pack ? pack.units : BH, vt.W > vt.H ? 'wide' : 'tall');
+    if (room !== rm) return;
+    const ok = await rm.net.newGame(deal.puzzle, deal.state, pack);
+    if (room !== rm) return;
+    hideNotice();
+    if (!ok) notify(canPlay() ? 'Temen lu barusan mulai puzzle baru duluan.' : ROOM_LOST);
+  } catch (e) {
+    if (room !== rm) return;
+    $('count').value = String(want); notify((PROBLEMS[e.code] || PROBLEMS.net) + ' Puzzle yang sekarang tetap aman.', true);
+  }
+}
+const askRoomShuffle = from => confirmFirst('Acak ulang buat kalian berdua? Semua keping bakal kepisah lagi dan waktunya mulai dari nol.', 'Acak ulang', () => roomGame(want), null, from);
+const askRoomCount = (next, sel) => confirmFirst(`Ganti ke ${next} keping buat kalian berdua? Puzzle bakal mulai dari awal lagi.`, 'Ganti', () => roomGame(next), () => { sel.value = String(want); }, sel);
+const askRoomPhoto = pic => confirmFirst('Ganti foto buat kalian berdua? Puzzle yang sekarang ilang, dan foto barunya bisa dilihat siapa pun yang punya link room ini.', 'Ganti foto', () => roomGame(want, pic), null, $('pick'));
+
+/* ------------------------ Strip and card -------------------------- */
+const ROOM_LOST = 'Kursi lu keburu dipake orang lain, jadi sekarang lu nonton.';
+const PROBLEMS = {
+  unset: 'Main bareng belum disambungin ke Supabase. Caranya ada di README, bagian Supabase.',
+  secret: 'Key di config.js itu secret key, dan semua orang yang buka situs ini bisa baca. Ganti pakai publishable key, terus bikin ulang secret key-nya di Supabase.',
+  url: 'Alamat Supabase di config.js ga bener. Bentuknya https://id-project.supabase.co.',
+  key: 'Supabase nolak key di config.js. Cek lagi publishable key-nya.',
+  sdk: 'Ga bisa ambil file Supabase dari internet. Cek koneksi lu, terus coba lagi.',
+  net: 'Servernya ga bisa dihubungin. Cek koneksi lu, terus coba lagi.',
+  setup: 'Database room-nya bermasalah. Pastiin supabase/schema.sql udah dijalanin di Supabase.',
+  full: 'Lagi kebanyakan room yang kebuka. Coba lagi nanti ya.',
+  upload: 'Fotonya gagal dikirim. Coba lagi.',
+  photo: 'Foto room ini ga bisa diambil. Coba lagi.',
+  input: 'Datanya ditolak server. Coba lagi.',
+  gone: 'Room ini ga ada, atau udah kedaluwarsa karena 7 hari ga dimainin.'
+};
+let nameMemo = '';
+const readName = () => { try { return localStorage.getItem('puzzle-nama') || nameMemo; } catch { return nameMemo; } };
+const keepName = v => { nameMemo = v; try { localStorage.setItem('puzzle-nama', v); } catch {} };
+
+function showCard(kind, info) {
+  card = { kind, info };
+  const all = {
+    create: { title: 'Main bareng', text: `Kerjain puzzle ini berdua. Foto sama jumlah kepingnya ngikut yang sekarang, ${want} keping, diacak dari awal.`, fine: 'Fotonya bakal dikirim ke server dan bisa dilihat siapa pun yang punya link room ini.', go: 'Bikin room', no: 'Nanti aja', who: true },
+    join: { title: 'Diajak main bareng', text: 'Temen lu ngajak nyusun puzzle bareng. Kalau udah ada 2 pemain, lu masuk sebagai penonton.', go: 'Masuk', no: 'Main sendiri aja', who: true },
+    busy: { title: 'Main bareng', text: info, no: 'Batal' },
+    in: { title: 'Main bareng', text: 'Kirim link ini ke temen lu. Dua orang bisa main, sisanya nonton.', fine: ROOM_PRIVACY, go: 'Salin link', no: 'Tutup', share: true },
+    problem: { title: 'Main bareng', text: kind === 'problem' && (info.left && info.code === 'gone' ? 'Room-nya udah kedaluwarsa. Lu balik ke puzzle lu sendiri.' : PROBLEMS[info.code] || PROBLEMS.net), go: kind === 'problem' && info.again && 'Coba lagi', no: 'Main sendiri aja' }
+  }[kind];
+  hideNotice(); closeConfirm(false);
+  $('room-title').textContent = all.title; $('room-text').textContent = all.text;
+  $('room-fine').textContent = all.fine || ''; $('room-fine').hidden = !all.fine;
+  $('room-who').hidden = !all.who; $('room-share').hidden = !all.share; $('room-leave').hidden = !all.share;
+  $('room-go').hidden = !all.go; $('room-go').textContent = all.go || ''; $('room-no').textContent = all.no;
+  if (all.who) $('room-name').value = readName();
+  if (all.share) $('room-link').value = roomLink();
+  const wasHidden = $('room-card').hidden;
+  $('room-card').hidden = false; $('btn-room').setAttribute('aria-expanded', 'true');
+  if (all.who && matchMedia('(hover: hover)').matches) $('room-name').focus(); else if (wasHidden || kind !== 'busy') $('room-card').focus({ preventScroll: true });
+  if (kind === 'busy' || kind === 'problem') say(all.text);
+}
+function hideCard() { card = null; $('room-card').hidden = true; $('btn-room').setAttribute('aria-expanded', 'false'); }
+function dismissCard() {
+  const kind = card && card.kind; if (!kind) return;
+  if (kind === 'busy') { joinTurn++; if (room) exitRoom(); }
+  if (kind !== 'in' && !room && location.hash) { setHash(null); if (kind === 'busy') Net.tab.clear(); }
+  hideCard(); $('btn-room').focus();
+}
+$('btn-room').addEventListener('click', () => {
+  if (card) { if (card.kind !== 'busy') dismissCard(); return; }
+  if (room) { showCard('in'); return; }
+  const state = Net ? Net.checkConfig() : 'unset';
+  if (state === 'ok') showCard('create'); else showCard('problem', { code: state });
+});
+$('room-no').addEventListener('click', dismissCard);
+$('room-card').addEventListener('keydown', e => { if (e.key === 'Escape') dismissCard(); });
+$('room-form').addEventListener('submit', e => {
+  e.preventDefault(); if (!card) return;
+  const { kind, info } = card, name = $('room-name').value.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, '').trim().slice(0, 20);
+  if (kind === 'create') { keepName(name); createRoom(name); }
+  else if (kind === 'join') { keepName(name); joinRoom(info, name); }
+  else if (kind === 'in') copyLink($('room-go'));
+  else if (kind === 'problem') { if (info.again === 'create') showCard('create'); else if (info.again) info.again(); }
+});
+$('room-leave').addEventListener('click', leaveRoom);
+$('strip-leave').addEventListener('click', leaveRoom);
+$('strip-copy').addEventListener('click', e => copyLink(e.currentTarget));
+$('room-link').addEventListener('focus', e => e.currentTarget.select());
+async function copyLink(btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(roomLink()); ok = true; } catch {} // needs https or localhost
+  if (!ok) {
+    if (!card) showCard('in');
+    const f = $('room-link'); f.focus(); f.select();
+    try { ok = document.execCommand('copy'); } catch {}
+  }
+  if (!ok) { $('room-text').textContent = 'Link-nya udah kepilih, tinggal salin manual.'; say($('room-text').textContent); return; }
+  btn.textContent = 'Udah disalin'; say('Link udah disalin.');
+  clearTimeout(btn.timer); btn.timer = setTimeout(() => { btn.textContent = 'Salin link'; }, 2000);
+}
+$('room-sit').addEventListener('click', async e => {
+  const rm = room, btn = e.currentTarget; if (!rm) return;
+  btn.disabled = true;
+  try { const ok = await rm.net.sit(rm.name); if (room === rm) { if (ok) { notify('Lu sekarang ikut main.'); cv.focus({ preventScroll: true }); } else notify('Kursinya keburu diisi orang lain.'); } }
+  catch (err) { if (room === rm) notify(PROBLEMS[err.code] || PROBLEMS.net); }
+  finally { btn.disabled = false; }
+});
+
+function peopleChanged(was) {
+  if (was) {
+    keepTab();
+    if (was === 'player') { if (drag) dropBack(); picked = null; closeConfirm(false); notify(ROOM_LOST, true); }
+  }
+  const seated = new Set(room.net.people.map(p => p.id));
+  for (const h of [...room.holds.values()]) if (!seated.has(h.id)) letGo(h);
+  if (win) $('win-text').textContent = winWords();
+  showRoom();
+}
+function showRoom() {
+  const on = !!room, play = canPlay(), words = on ? ROOM_PRIVACY : PRIVACY;
+  $('room').hidden = !on; $('btn-room').lastElementChild.textContent = on ? 'Room' : 'Main bareng';
+  for (const id of ['pick', 'count', 'btn-shuffle', 'again', 'change']) $(id).disabled = !play;
+  $('btn-tidy').disabled = !!win || !play; $('win').querySelector('.row').hidden = !play;
+  $('privacy').textContent = words; $('drop-words').textContent = on ? 'Fotonya bakal dikirim ke room dan bisa dilihat siapa pun yang punya link.' : PRIVACY;
+  if (!on) return;
+  const net = room.net, seats = [1, 2].map(n => net.people.find(p => p.seat === n));
+  const mark = JSON.stringify([seats, net.me, net.watchers, room.status]);
+  if (mark === room.drawn && !$('room').hidden && $('people').childElementCount) return;
+  room.drawn = mark;
+  $('people').replaceChildren(...seats.map((p, i) => {
+    const li = document.createElement('li'), dot = document.createElement('i'), span = document.createElement('span'), me = p && p.id === net.me.id;
+    li.className = `s${i + 1}${p && (p.live || me) ? '' : ' free'}`; dot.className = 'dot'; dot.setAttribute('aria-hidden', 'true');
+    span.textContent = !p ? 'Kosong' : p.name + (me ? ' (lu)' : p.live ? '' : ' (putus)');
+    li.append(dot, span); return li;
+  }));
+  const free = seats.some(p => !p || !p.live), viewers = Math.max(net.watchers, net.me.role === 'spectator' ? 1 : 0);
+  $('watchers').textContent = viewers ? `${Math.min(viewers, 999)} nonton` : ''; $('watchers').hidden = !viewers;
+  const state = { retry: 'Nyambung ulang...', slow: 'Gerakan temen lu telat muncul' }[room.status] || '';
+  $('room-state').textContent = state; $('room-state').hidden = !state;
+  $('room-watch').hidden = play; $('room-sit').hidden = !free;
+  $('room-banner').textContent = free ? 'Lu lagi nonton. Ada kursi kosong.' : 'Lu lagi nonton. Udah ada 2 pemain.';
+}
+function roomDebug() {
+  const n = room.net, r = cv.getBoundingClientRect();
+  return { code: n.code, version: n.version, game: n.game, role: n.me.role, seat: n.me.seat || 0, people: n.people.map(p => p.name), watchers: n.watchers, queue: n.queue.length, status: room.status || 'live', zoom: room.view.z,
+    state: { locked: idsOf(locked), loose: loose.map(g => ({ p: idsOf(g), x: drag && drag.g === g ? drag.home[0] : g.ox, y: drag && drag.g === g ? drag.home[1] : g.oy })) },
+    holds: [...room.holds.values()].map(h => ({ name: h.name, seat: h.seat, p: h.p, x: h.sx, y: h.sy, linked: loose.some(g => g.hold === h) })), table: { x: r.left + L.tx, y: r.top + L.ty, w: vt.W * L.k, h: vt.H * L.k } };
+}
+
+const booted = (async () => {
+  readColors();
+  // A stalled database must not hold the game back
+  let late = false;
+  const back = restore(() => late || cut).catch(() => false);
+  if (await Promise.race([back, new Promise(ok => setTimeout(() => ok(false), 2500))])) return;
+  late = true;
+  if (cut) return; // the player already brought a photo
+  want = 24; $('count').value = '24';
+  setPhoto(paintSample(), true, null); newGame({ firstLook: true });
+})();
+followLink();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Yang tayang cuma index.html, net.js, dan config.js
+dev
+supabase
+node_modules
+README.md
+LICENSE
+package.json
+package-lock.json
+.gitignore

@@ -1,0 +1,21 @@
+{
+  "name": "puzzle-foto-sendiri",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Puzzle jigsaw dari foto sendiri, bisa dikerjain berdua",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev/server.mjs",
+    "dev:supabase": "node dev/server.mjs --static",
+    "test": "node --test --test-reporter=spec dev/test/sql.test.mjs",
+    "test:browser": "node --test --test-reporter=spec --test-concurrency=1 dev/test/solo.test.mjs dev/test/room.test.mjs dev/test/supabase.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "playwright-core": "1.66.0",
+    "ws": "8.23.1"
+  }
+}
